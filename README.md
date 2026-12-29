@@ -9,6 +9,17 @@
   Ask AI what went wrong, with your own key.
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/home.png?v=0.1.2" width="250" alt="Home: the crash watch switch, four shortcuts and the crashes of this week">
+  <img src="docs/screenshots/log.png?v=0.1.2" width="250" alt="A recording: coloured letters only for warnings and errors">
+  <img src="docs/screenshots/crash.png?v=0.1.2" width="250" alt="A crash: what happened, when, where, and the report">
+</p>
+<p align="center">
+  <img src="docs/screenshots/group.png?v=0.1.2" width="250" alt="All crashes of one app">
+  <img src="docs/screenshots/record.png?v=0.1.2" width="250" alt="Record everything or one app">
+  <img src="docs/screenshots/settings.png?v=0.1.2" width="250" alt="Settings">
+</p>
+
 ---
 
 ## What it does
@@ -18,6 +29,7 @@
 - **Recording:** record everything or only the apps you pick, pause, mark a moment, save the last few minutes, or open an app and record until it crashes.
 - **Ask AI:** a chat about a crash, a recording or the last minutes. It works with Claude, OpenAI, Gemini, or your own OpenAI-compatible server. You bring the key, and can set a daily limit.
 - **What's busy:** see which apps fill the log.
+- **Quiet looks:** black and white, with colour only for crashes, errors and warnings. Light and dark themes, and you can put your own picture on Home.
 
 No ads and no tracking. The internet is used only when you ask AI.
 
