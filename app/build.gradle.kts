@@ -55,7 +55,8 @@ val sdkDir = Properties().apply { rootProject.file("local.properties").takeIf { 
 val buildCollector = tasks.register("buildCollector") {
     val src = file("src/main/cpp/collector.cpp")
     val out = file("build/collector")
-    val ndk = file("$sdkDir/ndk").listFiles()?.maxOrNull() ?: error("Install the Android NDK")
+    val version = "29.0.14206865" // fixed, so every build ships the same collector
+    val ndk = file("$sdkDir/ndk/$version").takeIf { it.isDirectory } ?: error("Install the NDK: sdkmanager \"ndk;$version\"")
     inputs.file(src); outputs.dir(out)
     doLast {
         mapOf("arm64-v8a" to "aarch64-linux-android", "armeabi-v7a" to "armv7a-linux-androideabi", "x86_64" to "x86_64-linux-android")

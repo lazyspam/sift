@@ -54,7 +54,7 @@ Before asking AI, Sift shortens the log and hides things that look like email ad
 ./gradlew testDebugUnitTest assembleRelease
 ```
 
-You need JDK 17+, the Android SDK (compileSdk 36) and an NDK. Every push is tested and built by CI. A `vX.Y.Z` tag publishes a signed release when the `SIFT_KEYSTORE_*` repository secrets are set.
+You need JDK 17+, the Android SDK (compileSdk 36) and NDK 29.0.14206865. Every push is tested and built by CI. A `vX.Y.Z` tag publishes a signed release when the `SIFT_KEYSTORE_*` repository secrets are set.
 
 ## License
 

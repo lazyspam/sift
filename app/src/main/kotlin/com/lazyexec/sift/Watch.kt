@@ -201,6 +201,7 @@ class WatchService : Service() {
     }
 }
 
+/** After a restart of the phone and after an update of Sift: both stop the crash watch. */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         // Shizuku is not up yet at this point; App picks that case up.
