@@ -9,8 +9,8 @@ android {
         applicationId = "com.lazyexec.sift"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.1.2"
+        versionCode = 4
+        versionName = "0.1.3"
         // -Pbeside=.test builds a copy that installs next to the real app.
         manifestPlaceholders["icon"] = "android.intent.category.LAUNCHER"
         findProperty("beside")?.let {
