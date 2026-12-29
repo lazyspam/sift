@@ -68,6 +68,12 @@ Before asking AI, Sift shortens the log and hides things that look like email ad
 
 You need JDK 17+, the Android SDK (compileSdk 36) and NDK 29.0.14206865. Every push is tested and built by CI. A `vX.Y.Z` tag publishes a signed release when the `SIFT_KEYSTORE_*` repository secrets are set.
 
+## Translate
+
+Every text is in [`strings.xml`](app/src/main/res/values/strings.xml). To add a language, copy the file to `app/src/main/res/values-xx/` (`values-fr` for French), leave out the lines marked `translatable="false"`, set `language` to `xx` and translate the rest. Keep `%1$s`, `%2$,d` and the like; their order may change. The language then shows up in the phone's settings by itself.
+
+`./gradlew testDebugUnitTest` finds missing texts and wrong arguments, and fails when a text is written in the code. A debug build also has the made-up languages en-XA and ar-XB, to see what is not translated or does not fit.
+
 ## License
 
 [MIT](LICENSE). Bundled third-party components are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
