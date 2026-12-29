@@ -9,8 +9,6 @@
   Ask AI what went wrong, with your own key.
 </p>
 
-<!-- screenshots -->
-
 ---
 
 ## What it does
