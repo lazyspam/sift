@@ -12,7 +12,8 @@ import com.lazyexec.sift.core.Clock
 import com.lazyexec.sift.core.Export
 import com.lazyexec.sift.core.Names
 import com.lazyexec.sift.core.export
-import com.lazyexec.sift.core.plural
+import com.lazyexec.sift.core.many
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.main
 import com.lazyexec.sift.record.Recorder
 import com.lazyexec.sift.toast
@@ -47,7 +48,7 @@ abstract class LinesPage(a: MainActivity, private val tab: Boolean) : Page(a) {
         head = ui.column()
         fillHead(head)
         val s =
-            ui.input("Search text or tag").apply {
+            ui.input(str(R.string.search_lines)).apply {
                 isSingleLine = true
                 setText(startQuery())
                 visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
@@ -68,27 +69,28 @@ abstract class LinesPage(a: MainActivity, private val tab: Boolean) : Page(a) {
             ui.line(8, 4, 8, 4).apply {
                 visibility = View.GONE
                 setBackgroundColor(ui.bg)
-                addView(ui.button(R.drawable.ic_close, "Clear selection") { list.clearSelection() })
+                addView(ui.button(R.drawable.ic_close, str(R.string.clear_selection)) { list.clearSelection() })
                 addView(count, ui.lp(0, -2, 1f, 6))
                 addView(
-                    ui.button(R.drawable.ic_ai, "Explain with AI", ui.accent) {
+                    ui.button(R.drawable.ic_ai, str(R.string.explain_ai), ui.accent) {
                         val l = sorted()
                         list.clearSelection()
-                        a.push(AiPage(a, l, about = plural(l.size, "chosen line")))
+                        a.push(AiPage(a, l, about = many(R.plurals.chosen_lines, l.size)))
                     }
                 )
                 addView(
-                    ui.button(R.drawable.ic_copy, "Copy") {
+                    ui.button(R.drawable.ic_copy, str(R.string.copy)) {
                         ui.copy(sorted().joinToString("\n") { it.export() })
                         list.clearSelection()
                     }
                 )
-                addView(ui.button(R.drawable.ic_more, "More") { more() })
+                addView(ui.button(R.drawable.ic_more, str(R.string.more)) { more() })
             }
         empty = ui.nothing(R.drawable.ic_search, "").apply { visibility = View.GONE }
         wait = Loading(ui, Loading.Kind.LINES, 20)
         jump =
-            ui.button(R.drawable.ic_down, "Newest", ui.accent, true) { list.toEnd() }.apply { visibility = View.GONE }
+            ui.button(R.drawable.ic_down, str(R.string.newest), ui.accent, true) { list.toEnd() }
+                .apply { visibility = View.GONE }
         list.scrolled = { jump.visibility = if (list.atEnd) View.GONE else View.VISIBLE }
         val body =
             FrameLayout(a).apply {
@@ -124,7 +126,7 @@ abstract class LinesPage(a: MainActivity, private val tab: Boolean) : Page(a) {
 
     protected open fun startQuery() = ""
 
-    protected fun searchButton() = ui.button(R.drawable.ic_search, "Search") { a.toggleSearch(field) }
+    protected fun searchButton() = ui.button(R.drawable.ic_search, str(R.string.search)) { a.toggleSearch(field) }
 
     private fun sorted() = list.selected.sortedBy { it.id }
 
@@ -133,7 +135,7 @@ abstract class LinesPage(a: MainActivity, private val tab: Boolean) : Page(a) {
         val n = list.selected.size
         picked.visibility = if (n > 0) View.VISIBLE else View.GONE
         head.visibility = if (n > 0) View.GONE else View.VISIBLE
-        count.text = "$n selected"
+        count.text = many(R.plurals.selected, n)
     }
 
     override fun back(): Boolean =
@@ -149,14 +151,14 @@ abstract class LinesPage(a: MainActivity, private val tab: Boolean) : Page(a) {
         val one = list.selected.singleOrNull()
         val items =
             arrayListOf<Pair<String, () -> Unit>>(
-                "Select all" to { list.selectAll() },
-                "Save to recordings" to
+                str(R.string.select_all) to { list.selectAll() },
+                str(R.string.save_to_recordings) to
                     {
                         val l = sorted()
                         list.clearSelection()
-                        work({ Recorder.save(l) }) { toast("Saved to recordings") }
+                        work({ Recorder.save(l) }) { toast(str(R.string.saved_to_recordings)) }
                     },
-                "Share as text" to
+                str(R.string.share_text) to
                     {
                         val l = sorted()
                         list.clearSelection()
@@ -168,17 +170,28 @@ abstract class LinesPage(a: MainActivity, private val tab: Boolean) : Page(a) {
                     },
             )
         if (one != null) {
-            items += "Show only this tag" to { filter(Filter(System.nanoTime(), one.tag, tag = one.tag)) }
+            items += str(R.string.only_tag) to { filter(Filter(System.nanoTime(), one.tag, tag = one.tag)) }
             items +=
-                "Hide this tag" to
+                str(R.string.hide_tag) to
                     {
-                        filter(Filter(System.nanoTime(), "Hide ${one.tag}", including = false, tag = one.tag))
+                        filter(
+                            Filter(
+                                System.nanoTime(),
+                                str(R.string.hide_what, one.tag),
+                                including = false,
+                                tag = one.tag,
+                            )
+                        )
                     }
             Names.packages(one.uid).firstOrNull()?.let { p ->
-                items += "Show only ${Names.label(p)}" to { filter(Filter(System.nanoTime(), Names.label(p), pkg = p)) }
+                items +=
+                    str(R.string.only_what, Names.label(p)) to
+                        {
+                            filter(Filter(System.nanoTime(), Names.label(p), pkg = p))
+                        }
             }
         }
-        ui.pick("${list.selected.size} selected", items.map { it.first }) { items[it].second() }
+        ui.pick(many(R.plurals.selected, list.selected.size), items.map { it.first }) { items[it].second() }
     }
 
     private fun filter(f: Filter) {

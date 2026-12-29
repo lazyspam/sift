@@ -18,12 +18,15 @@ import com.lazyexec.sift.app
 import com.lazyexec.sift.core.Names
 import com.lazyexec.sift.core.Prefs
 import com.lazyexec.sift.core.export
+import com.lazyexec.sift.core.num
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.logs.LogLine
 import com.lazyexec.sift.main
 import com.lazyexec.sift.prefs
 import com.lazyexec.sift.reader.Access
 import com.lazyexec.sift.reader.Frames
 import com.lazyexec.sift.reader.Launcher
+import com.lazyexec.sift.reader.trouble
 import com.lazyexec.sift.record.Recorder
 import com.lazyexec.sift.toast
 
@@ -54,7 +57,7 @@ class WatchService : Service() {
             PAUSE_RECORDING -> Recorder.pause(!Recorder.paused)
             MARK_RECORDING -> {
                 Recorder.mark()
-                toast("Mark ${Recorder.marks}")
+                toast(str(R.string.mark_number, num(Recorder.marks)))
             }
         }
         if (Build.VERSION.SDK_INT >= 34)
@@ -83,10 +86,11 @@ class WatchService : Service() {
                 .setOngoing(true)
                 .setContentTitle(
                     if (!rec)
-                        (if (!asleep) "Watching for crashes"
-                        else if (Prefs.access == Access.SHIZUKU) "Start Shizuku to go on watching for crashes"
-                        else "Open Sift to go on watching for crashes")
-                    else if (Recorder.paused) "Recording paused" else "Recording ${Recorder.plan.label}"
+                        (if (!asleep) str(R.string.watching)
+                        else if (Prefs.access == Access.SHIZUKU) str(R.string.watch_start_shizuku)
+                        else str(R.string.watch_open_sift))
+                    else if (Recorder.paused) str(R.string.recording_paused)
+                    else str(R.string.recording_what, Recorder.plan.label)
                 )
                 .setContentIntent(
                     PendingIntent.getActivity(
@@ -114,9 +118,9 @@ class WatchService : Service() {
                         )
                         .build()
                 )
-            act(PAUSE_RECORDING, 2, if (Recorder.paused) "Resume" else "Pause")
-            if (!Recorder.paused) act(MARK_RECORDING, 4, "Mark")
-            act(STOP_RECORDING, 3, "Stop")
+            act(PAUSE_RECORDING, 2, if (Recorder.paused) str(R.string.resume) else str(R.string.pause))
+            if (!Recorder.paused) act(MARK_RECORDING, 4, str(R.string.mark))
+            act(STOP_RECORDING, 3, str(R.string.stop))
         }
         return b.build()
     }
@@ -126,7 +130,7 @@ class WatchService : Service() {
     private fun open() {
         // Android refuses an app that is not on screen, and remembers that for a minute.
         if (Prefs.access == Access.DIRECT && Build.VERSION.SDK_INT >= 33 && !MainActivity.visible) {
-            say("Android asks for log access when Sift is open", true)
+            say(str(R.string.watch_asks), true)
             return
         }
         watching = true
@@ -151,16 +155,16 @@ class WatchService : Service() {
                                         if (s == "logd-denied") {
                                             denied = true
                                             say(
-                                                "Android did not allow log access. Leave Sift, come back in a minute and choose Allow.",
+                                                str(R.string.watch_denied),
                                                 true,
                                             )
-                                        } else say(s, if (s == "ready") false else null)
+                                        } else if (s == "ready") say("", false) else say(trouble(s))
                                         if (s == "ready") worker.post { retry = 5000 }
                                     },
                                 )
                         }
                     } catch (e: Exception) {
-                        say(e.message ?: "The crash watch stopped")
+                        say(e.message ?: str(R.string.watch_stopped))
                     }
                     worker.post {
                         if (mine != generation) return@post
@@ -168,7 +172,7 @@ class WatchService : Service() {
                         running = null
                         // Without Shizuku there is nothing to poll for: App starts us again when it is back.
                         if (access == Access.SHIZUKU && !Launcher.shizukuRunning) {
-                            say("Shizuku stopped. Start it again.", true)
+                            say(str(R.string.watch_shizuku_stopped), true)
                             return@post
                         }
                         if (denied) return@post // until Sift is opened

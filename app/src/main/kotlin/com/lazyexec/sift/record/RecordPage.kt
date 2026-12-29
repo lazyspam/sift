@@ -15,8 +15,11 @@ import com.lazyexec.sift.R
 import com.lazyexec.sift.core.Clock
 import com.lazyexec.sift.core.Export
 import com.lazyexec.sift.core.Prefs
+import com.lazyexec.sift.core.fileSize
 import com.lazyexec.sift.core.length
-import com.lazyexec.sift.core.plural
+import com.lazyexec.sift.core.many
+import com.lazyexec.sift.core.num
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.main
 import com.lazyexec.sift.reader.Access
 import com.lazyexec.sift.settings.SetupPage
@@ -26,6 +29,7 @@ import com.lazyexec.sift.ui.Ui
 import com.lazyexec.sift.ui.appIcon
 import com.lazyexec.sift.ui.appear
 import com.lazyexec.sift.ui.dip
+import com.lazyexec.sift.ui.oneLine
 import com.lazyexec.sift.ui.pickApp
 import com.lazyexec.sift.ui.setSub
 import com.lazyexec.sift.ui.tick
@@ -51,7 +55,7 @@ class RecordPage(a: MainActivity) : Page(a) {
         }
 
     override fun build() =
-        scroll("Record", null, true) {
+        scroll(str(R.string.tab_record), null, true) {
             now = ui.column()
             body = ui.column()
             it.addView(now)
@@ -105,7 +109,7 @@ class RecordPage(a: MainActivity) : Page(a) {
                     FrameLayout(a).apply {
                         background = ui.round(ui.tint(ui.red, if (ui.dark) 0x2E else 0x1C), 48)
                         dip(.92f)
-                        contentDescription = "Start recording"
+                        contentDescription = str(R.string.start_recording)
                         addView(
                             View(a).apply {
                                 background = ui.ripple(ui.round(ui.red, 36), 36)
@@ -121,7 +125,13 @@ class RecordPage(a: MainActivity) : Page(a) {
                     ui.lp(96, 96),
                 )
                 addView(
-                    ui.label(if (p.apps.isEmpty()) "Record everything" else "Record ${p.label}", 18, ui.text, true)
+                    ui.label(
+                            if (p.apps.isEmpty()) str(R.string.record_everything)
+                            else str(R.string.record_what, p.label),
+                            18,
+                            ui.text,
+                            true,
+                        )
                         .apply {
                             gravity = Gravity.CENTER
                             setPadding(0, ui.dp(16), 0, 0)
@@ -147,8 +157,8 @@ class RecordPage(a: MainActivity) : Page(a) {
                                 },
                                 ui.lp(-2, -2, 0f, 4, 0, 4),
                             )
-                        small(R.drawable.ic_app, "Pick app") {
-                            pickApp(a, "Everything on the phone") { x ->
+                        small(R.drawable.ic_app, str(R.string.record_pick_app)) {
+                            pickApp(a, str(R.string.everything_on_phone)) { x ->
                                 Plan.last =
                                     if (x.isEmpty()) p.copy(apps = emptyList())
                                     else p.copy(apps = listOf(x), launch = if (p.apps.isEmpty()) true else p.launch)
@@ -156,7 +166,7 @@ class RecordPage(a: MainActivity) : Page(a) {
                                 fill()
                             }
                         }
-                        small(R.drawable.ic_tune, "Options") { recordSheet(a, p) }
+                        small(R.drawable.ic_tune, str(R.string.record_options)) { recordSheet(a, p) }
                     },
                     ui.lp(-2, -2),
                 )
@@ -164,22 +174,28 @@ class RecordPage(a: MainActivity) : Page(a) {
             ui.lp(-1, -2, 0f, 14, 8, 14),
         )
 
-        val g = ui.group(now, "Quick start")
+        val g = ui.group(now, str(R.string.record_quick))
         ui.row(
             g,
-            "Catch a crash",
-            "Opens an app and records until it crashes",
+            str(R.string.record_catch),
+            str(R.string.record_catch_about),
             ui.badge(R.drawable.ic_crash, ui.accent),
             ui.go(),
         ) {
             pickApp(a, null) { x -> startRecording(a, Plan(listOf(x), stopOnCrash = true, launch = true), false) }
         }
         val r =
-            ui.row(g, "Save the last 5 minutes", LAST, ui.badge(R.drawable.ic_past, ui.accent), ui.go()) { v ->
+            ui.row(g, str(R.string.record_last), LAST, ui.badge(R.drawable.ic_past, ui.accent), ui.go()) { v ->
                 last(v)
             }
-        r.findViewWithTag<TextView>("sub").setSingleLine()
-        ui.row(g, "One minute of everything", "Stops by itself", ui.badge(R.drawable.ic_timer, ui.accent), ui.go()) {
+        r.findViewWithTag<TextView>("sub").oneLine()
+        ui.row(
+            g,
+            str(R.string.record_minute),
+            str(R.string.record_minute_about),
+            ui.badge(R.drawable.ic_timer, ui.accent),
+            ui.go(),
+        ) {
             startRecording(a, Plan(minutes = 1), false)
         }
     }
@@ -191,19 +207,21 @@ class RecordPage(a: MainActivity) : Page(a) {
         }
         if (saving) return
         saving = true
-        row.setSub("Reading the log…")
+        row.setSub(str(R.string.reading_log))
         work({
-            runCatching { Recorder.past(5).let { if (it.isEmpty()) null else Recorder.save(it, "Last 5 minutes") } }
+            runCatching {
+                Recorder.past(5).let { if (it.isEmpty()) null else Recorder.save(it, str(R.string.record_last_name)) }
+            }
         }) { r ->
             saving = false
             row.setSub(LAST)
-            r.onFailure { toast(it.message ?: "Could not read the log") }
+            r.onFailure { toast(it.message ?: str(R.string.no_log)) }
                 .onSuccess { f ->
-                    if (f == null) toast("Nothing was logged in that time")
+                    if (f == null) toast(str(R.string.nothing_logged_then))
                     else if (on) {
                         saved()
                         a.push(RecordingPage(a, f))
-                    } else toast("Saved to recordings")
+                    } else toast(str(R.string.saved_to_recordings))
                 }
         }
     }
@@ -221,7 +239,10 @@ class RecordPage(a: MainActivity) : Page(a) {
         g.addView(
             ui.line(18, 0, 18, 0).apply {
                 addView(dot, ui.lp(10, 10, 0f, 0, 0, 10))
-                addView(ui.label(if (Recorder.paused) "Paused" else "Recording", 13, color, true), ui.lp(0, -2, 1f))
+                addView(
+                    ui.label(if (Recorder.paused) str(R.string.paused) else str(R.string.recording), 13, color, true),
+                    ui.lp(0, -2, 1f),
+                )
                 if (pkg != null) addView(appIcon(a, pkg), ui.lp(22, 22, 0f, 0, 0, 8))
                 addView(
                     ui.label(Recorder.plan.label, 13, ui.dim).apply {
@@ -254,19 +275,25 @@ class RecordPage(a: MainActivity) : Page(a) {
         val numbers = ArrayList<TextView>()
         g.addView(
             ui.line(10, 12, 10, 4).apply {
-                listOf("Lines", "Errors", "Marks", "Size").forEach { s ->
-                    addView(
-                        ui.column().apply {
-                            gravity = Gravity.CENTER_HORIZONTAL
-                            numbers +=
-                                ui.label("0", 16, ui.text, true)
-                                    .apply { fontFeatureSettings = "tnum" }
-                                    .also { addView(it, ui.lp(-2, -2)) }
-                            addView(ui.label(s, 12, ui.dim), ui.lp(-2, -2))
-                        },
-                        ui.lp(0, -2, 1f),
+                listOf(
+                        str(R.string.count_lines),
+                        str(R.string.count_errors),
+                        str(R.string.count_marks),
+                        str(R.string.count_size),
                     )
-                }
+                    .forEach { s ->
+                        addView(
+                            ui.column().apply {
+                                gravity = Gravity.CENTER_HORIZONTAL
+                                numbers +=
+                                    ui.label("0", 16, ui.text, true)
+                                        .apply { fontFeatureSettings = "tnum" }
+                                        .also { addView(it, ui.lp(-2, -2)) }
+                                addView(ui.label(s, 12, ui.dim), ui.lp(-2, -2))
+                            },
+                            ui.lp(0, -2, 1f),
+                        )
+                    }
             }
         )
         val news =
@@ -314,24 +341,24 @@ class RecordPage(a: MainActivity) : Page(a) {
                         ui.lp(0, -2, 1f),
                     )
                 if (Recorder.paused)
-                    act(R.drawable.ic_play, "Resume") {
+                    act(R.drawable.ic_play, str(R.string.resume)) {
                         Recorder.pause(false)
                         fill()
                     }
                 else
-                    act(R.drawable.ic_pause, "Pause") {
+                    act(R.drawable.ic_pause, str(R.string.pause)) {
                         Recorder.pause(true)
                         fill()
                     }
                 act(
                     R.drawable.ic_flag,
-                    "Mark",
+                    str(R.string.mark),
                     hold = {
                         ui.prompt(
-                            "Add a mark",
-                            "What just happened?",
+                            str(R.string.mark_add),
+                            str(R.string.mark_hint),
                             "",
-                            about = "It is saved with the time, so you can jump to it later.",
+                            about = str(R.string.mark_about),
                         ) {
                             Recorder.mark(it)
                         }
@@ -339,17 +366,17 @@ class RecordPage(a: MainActivity) : Page(a) {
                 ) {
                     Recorder.mark()
                     update?.invoke()
-                    toast("Marked. Hold the button to give it a name.")
+                    toast(str(R.string.mark_done))
                 }
-                act(R.drawable.ic_floating, "Float") {
+                act(R.drawable.ic_floating, str(R.string.record_float)) {
                     if (Floating.allowed) {
                         if (Floating.isShown) Floating.hide() else Floating.show(a)
                     } else {
-                        toast("Allow Sift to show over other apps")
+                        toast(str(R.string.allow_overlay))
                         Floating.ask(a)
                     }
                 }
-                act(R.drawable.ic_stop, "Stop", true) {
+                act(R.drawable.ic_stop, str(R.string.stop), true) {
                     Recorder.stop()?.let { f ->
                         fill()
                         a.push(RecordingPage(a, f))
@@ -360,18 +387,18 @@ class RecordPage(a: MainActivity) : Page(a) {
         update = {
             Recorder.run {
                 time.text = length(took)
-                numbers[0].text = "%,d".format(count)
-                numbers[1].text = "%,d".format(errors)
+                numbers[0].text = num(count)
+                numbers[1].text = num(errors)
                 numbers[1].setTextColor(if (errors > 0) ui.red else ui.text)
-                numbers[2].text = "$marks"
-                numbers[3].text = size(size)
+                numbers[2].text = num(marks)
+                numbers[3].text = fileSize(size)
                 news.text = problem.ifEmpty {
                     recent()
                         .takeLast(3)
                         .joinToString("\n") { l ->
                             (if (l.tag == MARK) "" else l.tag + ": ") + l.msg.replace('\n', ' ').take(120)
                         }
-                        .ifEmpty { if (paused) "Paused" else "Waiting for the first line…" }
+                        .ifEmpty { if (paused) str(R.string.paused) else str(R.string.record_first_line) }
                 }
             }
             wave.invalidate()
@@ -386,7 +413,7 @@ class RecordPage(a: MainActivity) : Page(a) {
         if (all.isEmpty()) {
             if (Recorder.file == null)
                 body.addView(
-                    ui.label("Recordings are kept here. They go on when you leave Sift.", 13, ui.dim).apply {
+                    ui.label(str(R.string.record_empty), 13, ui.dim).apply {
                         gravity = Gravity.CENTER
                         setPadding(ui.dp(28), ui.dp(20), ui.dp(28), 0)
                     },
@@ -394,13 +421,13 @@ class RecordPage(a: MainActivity) : Page(a) {
                 )
             return
         }
-        val g = ui.group(body, "Saved · ${size(all.sumOf { it.length() })}")
+        val g = ui.group(body, str(R.string.record_saved, fileSize(all.sumOf { it.length() })))
         all.forEach { f ->
             val m = Recorder.meta(f)
             val about =
                 SpannableStringBuilder(
-                    if (m == null) "${Clock.near(f.lastModified())} · ${size(f.length())}"
-                    else "${Clock.near(m.since)} · ${length(m.took)} · ${size(f.length())}"
+                    if (m == null) "${Clock.near(f.lastModified())} · ${fileSize(f.length())}"
+                    else "${Clock.near(m.since)} · ${length(m.took)} · ${fileSize(f.length())}"
                 )
             // Colour only for what went wrong.
             fun add(s: String, c: Int) {
@@ -410,17 +437,17 @@ class RecordPage(a: MainActivity) : Page(a) {
                 about.setSpan(ForegroundColorSpan(c), i, about.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
             if (m != null) {
-                if (m.crashes > 0) add(plural(m.crashes, "crash", "crashes"), ui.red)
-                if (m.errors > 0) add(plural(m.errors, "error"), ui.amber)
-                if (m.marks > 0) add(plural(m.marks, "mark"), ui.accent)
-                if ('\n' !in about) add("No errors", ui.dim)
+                if (m.crashes > 0) add(many(R.plurals.crashes, m.crashes), ui.red)
+                if (m.errors > 0) add(many(R.plurals.errors, m.errors), ui.amber)
+                if (m.marks > 0) add(many(R.plurals.marks, m.marks), ui.accent)
+                if ('\n' !in about) add(str(R.string.no_errors), ui.dim)
             }
             ui.row(
                 g,
                 Recorder.title(f),
                 about,
                 m?.apps?.firstOrNull()?.let { appIcon(a, it) } ?: ui.badge(R.drawable.ic_logs),
-                ui.button(R.drawable.ic_more, "More", ui.dim) { menu(f, m) },
+                ui.button(R.drawable.ic_more, str(R.string.more), ui.dim) { menu(f, m) },
             ) {
                 a.push(RecordingPage(a, f))
             }
@@ -428,15 +455,20 @@ class RecordPage(a: MainActivity) : Page(a) {
     }
 
     private companion object {
-        const val LAST = "Something just happened? Keep it."
+        val LAST
+            get() = str(R.string.record_last_about)
     }
-
-    private fun size(b: Long) = if (b < 1 shl 20) "${b / 1024 + 1} KB" else "%.1f MB".format(b / 1048576.0)
 
     private fun menu(f: File, m: Meta?) =
         ui.pick(
             Recorder.title(f),
-            listOf("Share as ZIP", "Save ZIP to a folder", "Save as text file", "Rename", "Delete"),
+            listOf(
+                str(R.string.share_zip),
+                str(R.string.save_zip),
+                str(R.string.save_text),
+                str(R.string.rename),
+                str(R.string.delete),
+            ),
         ) {
             val info = m?.apps?.joinToString("") { p -> Export.appInfo(p) } ?: ""
             when (it) {
@@ -444,7 +476,7 @@ class RecordPage(a: MainActivity) : Page(a) {
                 1 ->
                     a.create(f.nameWithoutExtension + ".zip", "application/zip") { u ->
                         work({ a.contentResolver.openOutputStream(u)!!.use { o -> Export.zip(o, f, info) } }) {
-                            toast("Saved")
+                            toast(str(R.string.saved))
                         }
                     }
                 2 ->
@@ -454,16 +486,16 @@ class RecordPage(a: MainActivity) : Page(a) {
                                 f.inputStream().use { i -> i.copyTo(o) }
                             }
                         }) {
-                            toast("Saved")
+                            toast(str(R.string.saved))
                         }
                     }
                 3 ->
-                    ui.prompt("Rename", "Name", Recorder.title(f)) { n ->
-                        if (!Recorder.rename(f, n)) toast("That name can not be used")
+                    ui.prompt(str(R.string.rename), str(R.string.name), Recorder.title(f)) { n ->
+                        if (!Recorder.rename(f, n)) toast(str(R.string.rename_bad))
                         saved()
                     }
                 4 ->
-                    ui.confirm("Delete this recording?", "It can not be brought back.", "Delete") {
+                    ui.confirm(str(R.string.recording_delete_ask), str(R.string.delete_final), str(R.string.delete)) {
                         Recorder.delete(f)
                         saved()
                     }
@@ -476,7 +508,7 @@ class Wave(private val ui: Ui) : View(ui.a) {
     private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
 
     init {
-        contentDescription = "Lines a second"
+        contentDescription = str(R.string.record_wave)
     }
 
     override fun onDraw(c: android.graphics.Canvas) {

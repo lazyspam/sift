@@ -57,6 +57,12 @@ object Crashes {
                 .getOrDefault(emptyList())
                 .also { cache = it }
 
+    /** Reads them again: their words may be in another language now. */
+    @Synchronized
+    fun forget() {
+        cache = null
+    }
+
     @Synchronized
     fun add(r: CrashReport): Crash? {
         val list = all()

@@ -3,6 +3,10 @@ package com.lazyexec.sift.ui
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.view.View
+import com.lazyexec.sift.R
+import com.lazyexec.sift.core.num
+import com.lazyexec.sift.core.str
+import com.lazyexec.sift.core.texts
 
 /** A small column chart: one bar a day, the last one is today. */
 class Bars(private val ui: Ui, private val values: List<Int>, private val names: List<String>, private val color: Int) :
@@ -24,8 +28,8 @@ class Bars(private val ui: Ui, private val values: List<Int>, private val names:
             names
                 .zip(values)
                 .filter { it.second > 0 }
-                .joinToString { "${it.first} ${it.second}" }
-                .ifEmpty { "Nothing yet" }
+                .joinToString { "${it.first} ${num(it.second)}" }
+                .ifEmpty { str(R.string.bars_none) }
     }
 
     override fun onDraw(c: Canvas) {
@@ -63,5 +67,7 @@ class Bars(private val ui: Ui, private val values: List<Int>, private val names:
     }
 
     private fun short(v: Int) =
-        if (v < 10_000) "%,d".format(v) else if (v < 1_000_000) "${v / 1000}k" else "%.1fM".format(v / 1e6)
+        if (v < 10_000) num(v)
+        else if (v < 1_000_000) str(R.string.thousands, num(v / 1000))
+        else str(R.string.millions, "%.1f".format(texts.locale, v / 1e6))
 }

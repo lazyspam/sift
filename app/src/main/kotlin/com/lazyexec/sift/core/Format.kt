@@ -1,19 +1,11 @@
 package com.lazyexec.sift.core
 
+import android.text.format.DateFormat
+import androidx.annotation.StringRes
+import com.lazyexec.sift.R
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-
-/** "5 min ago", for a glance. */
-fun ago(t: Long, now: Long = System.currentTimeMillis()): String {
-    val m = (now - t).coerceAtLeast(0) / 60_000
-    return when {
-        m < 1 -> "Just now"
-        m < 60 -> "$m min ago"
-        m < 48 * 60 -> "${m / 60} h ago"
-        else -> "${m / 1440} days ago"
-    }
-}
 
 object Clock {
     private fun f(p: String) =
@@ -24,7 +16,6 @@ object Clock {
     private val date = f("MM-dd")
     private val full = f("yyyy-MM-dd HH:mm:ss.SSS")
     private val file = f("yyyyMMdd-HHmmss")
-    private val short = f("d MMM, HH:mm")
 
     /** By hand: every row on screen needs it, and SimpleDateFormat was a tenth of the work. */
     fun time(t: Long): String {
@@ -47,9 +38,13 @@ object Clock {
         return String(b)
     }
 
-    private val day = f("EEE")
+    /** For people: in the order and words of their language. The others stay the same everywhere, like the log. */
+    private fun local(parts: String, t: Long): String {
+        val l = texts.locale
+        return SimpleDateFormat(DateFormat.getBestDateTimePattern(l, parts), l).format(Date(t))
+    }
 
-    fun weekday(t: Long): String = day.get()!!.format(Date(t))
+    fun weekday(t: Long) = local("EEE", t)
 
     fun date(t: Long): String = date.get()!!.format(Date(t))
 
@@ -57,22 +52,29 @@ object Clock {
 
     fun file(t: Long): String = file.get()!!.format(Date(t))
 
-    /** Like [short], but says today and yesterday. */
-    fun near(t: Long, now: Long = System.currentTimeMillis()): String {
-        fun day(x: Long) = Math.floorDiv(x + java.util.TimeZone.getDefault().getOffset(x), 86_400_000L)
-        return when (day(now) - day(t)) {
-            0L -> "Today, "
-            1L -> "Yesterday, "
-            else -> return short(t)
-        } + time(t).take(5)
-    }
+    fun short(t: Long) = local("dMMMHHmm", t)
 
-    fun short(t: Long): String = short.get()!!.format(Date(t))
+    /** Like [short], but says today and yesterday. The texts can be others, with the time as %1$s. */
+    fun near(
+        t: Long,
+        @StringRes today: Int = R.string.time_today,
+        @StringRes yesterday: Int = R.string.time_yesterday,
+        @StringRes older: Int? = null,
+        seconds: Boolean = false,
+    ): String {
+        fun day(x: Long) = Math.floorDiv(x + java.util.TimeZone.getDefault().getOffset(x), 86_400_000L)
+        val time = time(t).take(if (seconds) 8 else 5)
+        return when (day(System.currentTimeMillis()) - day(t)) {
+            0L -> str(today, time)
+            1L -> str(yesterday, time)
+            else ->
+                (if (seconds) local("dMMMHHmmss", t) else short(t)).let { if (older == null) it else str(older, it) }
+        }
+    }
 }
 
 fun length(ms: Long): String {
     val s = ms / 1000
-    return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(s / 60, s % 60)
+    return if (s >= 3600) "%d:%02d:%02d".format(texts.locale, s / 3600, s / 60 % 60, s % 60)
+    else "%d:%02d".format(texts.locale, s / 60, s % 60)
 }
-
-fun plural(n: Int, one: String, many: String = one + "s") = "%,d %s".format(n, if (n == 1) one else many)

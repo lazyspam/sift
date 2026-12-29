@@ -28,7 +28,7 @@ fun tile(ui: Ui, row: LinearLayout, res: Int, name: String, on: Boolean = false,
             addView(ui.icon(res, if (on) ui.onAccent else ui.text, 22))
             addView(
                 ui.label(name, 12, if (on) ui.onAccent else ui.dim).apply {
-                    isSingleLine = true
+                    oneLine()
                     setPadding(0, ui.dp(5), 0, 0)
                 },
                 ui.lp(-2, -2),

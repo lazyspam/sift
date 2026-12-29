@@ -1,5 +1,7 @@
 package com.lazyexec.sift.reader
 
+import com.lazyexec.sift.R
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.logs.Buffers
 import com.lazyexec.sift.logs.LogLine
 import java.io.IOException
@@ -24,7 +26,7 @@ class Frames(private val input: InputStream) {
             val b = ByteBuffer.wrap(buf).order(ByteOrder.LITTLE_ENDIAN)
             while (have - at >= 4) {
                 val len = b.getInt(at)
-                if (len < 1 || len > 1 shl 20) throw IOException("The collector sent something unreadable")
+                if (len < 1 || len > 1 shl 20) throw IOException(str(R.string.collector_garbled))
                 if (have - at - 4 < len) {
                     if (len + 4 > buf.size) {
                         buf = buf.copyOf(len + 4)

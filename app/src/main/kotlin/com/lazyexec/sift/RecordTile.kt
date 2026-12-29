@@ -5,6 +5,7 @@ import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import com.lazyexec.sift.core.Prefs
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.reader.Access
 import com.lazyexec.sift.record.Floating
 import com.lazyexec.sift.record.Plan
@@ -18,7 +19,7 @@ class RecordTile : TileService() {
         val t = qsTile ?: return
         val on = Recorder.file != null
         t.state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        t.label = if (on) "Stop recording" else "Record logs"
+        t.label = if (on) str(R.string.stop_recording) else str(R.string.tile_record)
         if (Build.VERSION.SDK_INT >= 29) t.subtitle = if (on) Recorder.plan.label else Plan.last.label
         t.updateTile()
     }
@@ -26,7 +27,7 @@ class RecordTile : TileService() {
     override fun onClick() {
         if (Recorder.file != null) {
             Recorder.stop()
-            toast("Recording saved")
+            toast(str(R.string.recording_saved))
         }
         // Without root or Shizuku, Android gives logs only to an app that is on screen.
         else if (Prefs.access == Access.NONE || Prefs.access == Access.DIRECT) {

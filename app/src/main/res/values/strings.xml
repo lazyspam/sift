@@ -1,4 +1,815 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every text of the app. %1$s, %2$,d and so on are filled in by the app: keep them, in any order. -->
 <resources>
+
+    <!-- App -->
+    <!-- The language of this file, like fr or pt-BR: numbers and dates follow it. -->
+    <string name="language">en</string>
+    <string name="app_name" translatable="false">Sift</string>
+    <string name="tile_record">Record logs</string>
+    <!-- Shown when the app icon is held. -->
     <string name="sc_record">Record an app</string>
     <string name="sc_logs">Live logs</string>
+
+    <!-- Words used in many places -->
+    <string name="stop_recording">Stop recording</string>
+    <string name="recording_saved">Recording saved</string>
+    <string name="more">More</string>
+    <string name="saved">Saved</string>
+    <string name="delete">Delete</string>
+    <string name="delete_final">It can not be brought back.</string>
+    <string name="paused">Paused</string>
+    <string name="nothing_logged_then">Nothing was logged in that time</string>
+    <string name="no_log">Could not read the log</string>
+    <string name="reading_log">Reading the log…</string>
+    <string name="saved_to_recordings">Saved to recordings</string>
+    <string name="everything_on_phone">Everything on the phone</string>
+    <string name="share_zip">Share as ZIP</string>
+    <string name="name">Name</string>
+    <string name="copy">Copy</string>
+    <string name="share">Share</string>
+    <string name="open">Open</string>
+    <string name="app_info">App info</string>
+    <!-- A button that starts a recording. -->
+    <string name="record">Record</string>
+    <!-- A button: the AI explains a crash or a log line. -->
+    <string name="explain">Explain</string>
+    <string name="search">Search</string>
+    <string name="save_to_recordings">Save to recordings</string>
+    <string name="share_text">Share as text</string>
+    <string name="explain_ai">Explain with AI</string>
+    <string name="none">None</string>
+    <string name="filters">Filters</string>
+    <string name="sources">Sources</string>
+    <string name="level">Level</string>
+    <string name="resume">Resume</string>
+    <string name="pause">Pause</string>
+    <string name="show_from">Show from</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="copied">Copied</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+    <string name="close">Close</string>
+    <string name="try_again">Try again</string>
+    <string name="not_set_up">Not set up</string>
+    <plurals name="lines">
+        <item quantity="one">%1$,d line</item>
+        <item quantity="other">%1$,d lines</item>
+    </plurals>
+    <plurals name="errors">
+        <item quantity="one">%1$,d error</item>
+        <item quantity="other">%1$,d errors</item>
+    </plurals>
+    <plurals name="crashes">
+        <item quantity="one">%1$,d crash</item>
+        <item quantity="other">%1$,d crashes</item>
+    </plurals>
+    <plurals name="marks">
+        <item quantity="one">%1$,d mark</item>
+        <item quantity="other">%1$,d marks</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%1$d min</item>
+        <item quantity="other">%1$d min</item>
+    </plurals>
+    <plurals name="minutes_ago">
+        <item quantity="one">%1$d min ago</item>
+        <item quantity="other">%1$d min ago</item>
+    </plurals>
+    <plurals name="tokens">
+        <item quantity="one">%1$,d token</item>
+        <item quantity="other">%1$,d tokens</item>
+    </plurals>
+    <plurals name="selected">
+        <item quantity="one">%1$,d selected</item>
+        <item quantity="other">%1$,d selected</item>
+    </plurals>
+
+    <!-- Times -->
+    <!-- %1$s is the time, like 14:05 -->
+    <string name="time_today">Today, %1$s</string>
+    <string name="time_yesterday">Yesterday, %1$s</string>
+
+    <!-- The tabs -->
+    <string name="tab_home">Home</string>
+    <string name="tab_logs">Logs</string>
+    <string name="tab_record">Record</string>
+    <string name="tab_crashes">Crashes</string>
+    <string name="no_file_picker">No file picker on this phone</string>
+
+    <!-- Home -->
+    <string name="picture_bad">This picture can\'t be opened</string>
+    <string name="home_picture">Change the picture</string>
+    <string name="home_settings">Settings</string>
+    <string name="home_notifications">Turn on notifications</string>
+    <string name="home_notifications_about">So Sift can tell you when an app crashes</string>
+    <string name="home_picture_title">Picture</string>
+    <string name="home_picture_other">Choose another</string>
+    <string name="home_picture_dunes">Use the dunes</string>
+    <string name="home_setup">Set up log access</string>
+    <string name="home_ways">Works with root, Shizuku or a computer</string>
+    <string name="home_waiting">Crash watch is waiting</string>
+    <string name="watching">Watching for crashes</string>
+    <string name="watch_off">Crash watch is off</string>
+    <string name="ask_ai">Ask AI</string>
+    <string name="home_ask_about">Ask AI about the log</string>
+    <string name="new_recording">New recording</string>
+    <string name="busy_title">What\'s busy</string>
+    <string name="home_busy_about">Who fills the log</string>
+    <string name="home_no_crashes">No crashes this week</string>
+    <string name="home_watching">Sift is keeping an eye on it</string>
+    <string name="home_week">Crashes this week</string>
+    <string name="home_latest">Latest</string>
+    <!-- %1$s is an app -->
+    <string name="home_mostly">Mostly %1$s</string>
+    <!-- %1$s is what is recorded: an app or Everything -->
+    <string name="recording_what">Recording %1$s</string>
+    <string name="home_access">Log access: %1$s</string>
+    <string name="home_watch_on">Watch for crashes, on</string>
+    <string name="home_watch_off">Watch for crashes, off</string>
+    <!-- Read aloud on the Filters button. %1$s is how many are switched on. -->
+    <string name="home_filters_on">Filters, %1$s on</string>
+    <string name="home_none_ever">No crashes so far</string>
+    <plurals name="home_last_minutes">
+        <item quantity="one">No crashes today, the last one was %1$d min ago</item>
+        <item quantity="other">No crashes today, the last one was %1$d min ago</item>
+    </plurals>
+    <plurals name="home_last_hours">
+        <item quantity="one">No crashes today, the last one was %1$d h ago</item>
+        <item quantity="other">No crashes today, the last one was %1$d h ago</item>
+    </plurals>
+    <plurals name="home_last_days">
+        <item quantity="one">No crashes today, the last one was %1$d day ago</item>
+        <item quantity="other">No crashes today, the last one was %1$d days ago</item>
+    </plurals>
+    <!-- %2$s is an app -->
+    <plurals name="home_today_all">
+        <item quantity="one">%1$,d crash today, in %2$s</item>
+        <item quantity="other">%1$,d crashes today, all in %2$s</item>
+    </plurals>
+    <plurals name="home_today_mostly">
+        <item quantity="one">%1$,d crash today, mostly %2$s</item>
+        <item quantity="other">%1$,d crashes today, mostly %2$s</item>
+    </plurals>
+
+    <!-- Logs -->
+    <string name="logs_dropped_part">Android has already dropped that part</string>
+    <string name="logs_tune">Level, filters and sources</string>
+    <string name="show">Show</string>
+    <string name="logs_not_set_up">Not set up yet</string>
+    <string name="logs_choose">Choose how Sift reads logs.\nTap here to set it up.</string>
+    <string name="logs_nothing_matches">Nothing matches.\nLoosen the search, level or filters.</string>
+    <string name="start_recording">Start recording</string>
+    <string name="logs_save">Save these lines</string>
+    <string name="logs_share">Share these lines</string>
+    <string name="recordings">Recordings</string>
+    <string name="logs_oldest">Go to oldest</string>
+    <string name="logs_clear">Clear the list</string>
+    <string name="logs_restart">Restart</string>
+    <string name="logs_keep_one">Keep at least one source</string>
+    <!-- %1$s is a time, like 14:05:09 -->
+    <string name="logs_around">Around %1$s</string>
+    <string name="logs_filters_on">%1$s on</string>
+    <plurals name="logs_paused">
+        <item quantity="one">Paused · %1$,d line</item>
+        <item quantity="other">Paused · %1$,d lines</item>
+    </plurals>
+    <!-- %2$s is how many of the %1$,d lines are shown -->
+    <plurals name="lines_of">
+        <item quantity="one">%2$s of %1$,d line</item>
+        <item quantity="other">%2$s of %1$,d lines</item>
+    </plurals>
+    <plurals name="logs_skipped">
+        <item quantity="one">%1$,d skipped</item>
+        <item quantity="other">%1$,d skipped</item>
+    </plurals>
+    <string name="logs_kernel_root">kernel needs root</string>
+    <string name="search_lines">Search text or tag</string>
+    <string name="clear_selection">Clear selection</string>
+    <string name="newest">Newest</string>
+    <string name="select_all">Select all</string>
+    <string name="only_tag">Show only this tag</string>
+    <string name="hide_tag">Hide this tag</string>
+    <!-- %1$s is an app or a tag. Also becomes the name of the filter. -->
+    <string name="hide_what">Hide %1$s</string>
+    <string name="only_what">Show only %1$s</string>
+    <plurals name="chosen_lines">
+        <item quantity="one">%1$,d chosen line</item>
+        <item quantity="other">%1$,d chosen lines</item>
+    </plurals>
+    <string name="logs_denied">Android did not allow log access.\nWait a minute, tap here and choose Allow.</string>
+    <!-- The places Android keeps logs in -->
+    <string name="buffer_main">Main</string>
+    <string name="buffer_radio">Radio</string>
+    <string name="buffer_events">Events</string>
+    <string name="buffer_system">System</string>
+    <string name="buffer_crash">Crash</string>
+    <string name="buffer_kernel">Kernel</string>
+    <string name="buffer_main_about">What apps write</string>
+    <string name="buffer_radio_about">Modem and calls</string>
+    <string name="buffer_events_about">System events, very busy</string>
+    <string name="buffer_system_about">Android itself</string>
+    <string name="buffer_crash_about">Crashes only</string>
+    <string name="buffer_kernel_about">dmesg, needs root</string>
+    <!-- How serious a log line is -->
+    <string name="level_verbose">Verbose</string>
+    <string name="level_debug">Debug</string>
+    <string name="level_info">Info</string>
+    <string name="level_warning">Warning</string>
+    <string name="level_error">Error</string>
+    <string name="level_fatal">Fatal</string>
+    <string name="level_all">All</string>
+    <string name="level_debug_up">Debug and up</string>
+    <string name="level_info_up">Info and up</string>
+    <string name="level_warning_up">Warning and up</string>
+    <string name="level_error_up">Error and up</string>
+
+    <!-- One log line -->
+    <string name="line_linux">Linux itself</string>
+    <string name="line_android">Part of Android</string>
+    <string name="line_time">Time</string>
+    <string name="line_tag">Tag</string>
+    <string name="line_process">Process</string>
+    <string name="line_source">Source</string>
+    <string name="line_ask">What does this log line mean? Should I worry about it?</string>
+    <!-- A button: opens the lines before and after this one -->
+    <string name="line_around">Around it</string>
+    <!-- A button: makes a filter from this line -->
+    <string name="line_filter">Filter</string>
+    <string name="line_hide_alike">Hide messages like this</string>
+    <string name="line_filter_added">Filter added</string>
+    <!-- Numbers that Android gives to a program, one of its threads and its user -->
+    <string name="line_ids">%1$s, thread %2$s, user id %3$s</string>
+    <!-- %1$s is a tag: the name a part of an app writes its lines under -->
+    <string name="line_from">One line from %1$s</string>
+
+    <!-- Filters -->
+    <string name="filter_empty">Matches nothing yet</string>
+    <!-- %1$s is a piece of a log line -->
+    <string name="filter_hide_text">Hide “%1$s”</string>
+    <string name="filter_uid">user %1$s</string>
+    <string name="filter_pid">process %1$s</string>
+    <string name="filter_tid">thread %1$s</string>
+    <string name="filter_tag">tag %1$s</string>
+    <string name="filters_about">Lines must match one “show” filter, and no “hide” filter.</string>
+    <string name="filter_new">New filter</string>
+    <string name="filters_none">No filters yet.\nTap + to make one, or tap a log line and choose Filter.</string>
+    <string name="hide">Hide</string>
+    <string name="filter_switch">On or off</string>
+    <string name="filter_untitled">Untitled</string>
+    <string name="filters_import">Import from a file</string>
+    <string name="filters_export">Export to a file</string>
+    <string name="filters_delete_all">Delete all</string>
+    <string name="filters_delete_ask">Delete all filters?</string>
+    <string name="delete_final_all">They can not be brought back.</string>
+    <string name="filter_delete_ask">Delete this filter?</string>
+    <string name="filter_edit">Edit filter</string>
+    <string name="filter_about">Leave a field empty to ignore it.</string>
+    <string name="filter_any">Any</string>
+    <string name="filter_show_matching">Show matching</string>
+    <string name="filter_hide_matching">Hide matching</string>
+    <string name="filter_levels">Levels</string>
+    <string name="filter_app">App</string>
+    <string name="filter_any_app">Any app</string>
+    <string name="filter_message">Message contains</string>
+    <string name="filter_field_uid">User ID</string>
+    <string name="filter_field_pid">Process ID</string>
+    <string name="filter_field_tid">Thread ID</string>
+    <string name="filter_regex">Regular expressions</string>
+    <string name="filter_regex_about">For tag and message</string>
+    <string name="filter_case">Match upper and lower case</string>
+    <string name="filter_save">Save filter</string>
+    <string name="filter_fill">Fill in at least one field</string>
+    <string name="filter_leave">Leave without saving?</string>
+    <string name="filter_leave_about">Your changes to this filter will be lost.</string>
+    <string name="filter_leave_yes">Leave</string>
+    <plurals name="filters_added">
+        <item quantity="one">%1$,d added</item>
+        <item quantity="other">%1$,d added</item>
+    </plurals>
+    <!-- %1$s says what is wrong with it, in English -->
+    <string name="filter_regex_bad">Regular expression: %1$s</string>
+
+    <!-- What's busy -->
+    <string name="busy_counting">Counting the last 10 minutes…</string>
+    <string name="busy_again">Count again</string>
+    <string name="busy_nothing">Nothing was logged in the last 10 minutes</string>
+    <string name="busy_most">Writes the most</string>
+    <string name="busy_no_tag">(no tag)</string>
+    <string name="busy_only">Show only this in Logs</string>
+    <string name="busy_hide">Hide this from Logs</string>
+    <string name="busy_record">Record it</string>
+    <!-- %2$s is how many lines a minute -->
+    <plurals name="busy_about">
+        <item quantity="one">%1$,d line, about %2$s a minute</item>
+        <item quantity="other">%1$,d lines, about %2$s a minute</item>
+    </plurals>
+
+    <!-- Crashes -->
+    <string name="crash_java">Java crash</string>
+    <string name="crash_native">Native crash</string>
+    <string name="crash_anr">Not responding</string>
+    <string name="crashes_search">Search apps or errors</string>
+    <string name="sort">Sort</string>
+    <string name="sort_by">Sort by</string>
+    <string name="sort_newest">Newest</string>
+    <string name="sort_most">Most crashes</string>
+    <string name="sort_name">Name</string>
+    <string name="crashes_clear">Clear all</string>
+    <string name="crashes_clear_ask">Clear all crashes?</string>
+    <string name="crashes_delete_about">Their reports are deleted from this phone.</string>
+    <string name="clear">Clear</string>
+    <string name="nothing_matches">Nothing matches</string>
+    <string name="crashes_none">No crashes yet. Good.</string>
+    <string name="crashes_watch_off">Crash watch is off.\nTurn it on from Home.</string>
+    <string name="app_crashes_delete">Delete these</string>
+    <string name="app_crashes_delete_ask">Delete all crashes of this app?</string>
+    <string name="app_crashes_none">No crashes left here.</string>
+    <string name="not_installed">Not installed</string>
+    <string name="ignored">Ignored</string>
+    <string name="ignore">Ignore</string>
+    <string name="app_crashes_watch">Watching this app again</string>
+    <string name="app_crashes_ignored">New crashes of this app are ignored</string>
+    <string name="app_crashes_what">What went wrong</string>
+    <!-- When this app crashed last. %1$s is a time or a date. -->
+    <string name="crash_last_today">Last one today, %1$s</string>
+    <string name="crash_last_yesterday">Last one yesterday, %1$s</string>
+    <string name="crash_last_date">Last one %1$s</string>
+    <string name="version">Version %1$s</string>
+    <!-- How often: ×3 is three times -->
+    <string name="times_short">×%1$s</string>
+    <string name="crash_as_text">As text</string>
+    <string name="crash_as_zip">As ZIP with app and phone details</string>
+    <string name="fact_when">When</string>
+    <string name="fact_where">Where</string>
+    <!-- A thread: one of the things an app does at the same time -->
+    <string name="fact_thread">Thread</string>
+    <string name="fact_happened">Happened</string>
+    <string name="crash_main_thread">main, the one that draws the screen</string>
+    <!-- A button: the log lines just before the crash -->
+    <string name="crash_before">Before it</string>
+    <string name="crash_before_title">Before the crash</string>
+    <string name="crash_report">Report</string>
+    <string name="crash_shorten">Shorten</string>
+    <string name="crash_show_all">Show all</string>
+    <string name="crash_watch_app">Watch this app again</string>
+    <string name="crash_ignore_app">Ignore this app from now on</string>
+    <string name="crash_watching">Watching again</string>
+    <plurals name="times">
+        <item quantity="one">%1$,d time</item>
+        <item quantity="other">%1$,d times</item>
+    </plurals>
+    <!-- A question to the AI. %1$s is the app, %2$s its technical name. -->
+    <string name="crash_ask">Why did %1$s (%2$s) crash, and what can I do about it?</string>
+    <!-- %1$s is an app -->
+    <string name="crash_of">%1$s crash</string>
+
+    <!-- What went wrong, in a few words -->
+    <string name="problem_no_reason">No reason given</string>
+    <string name="problem_input">Did not react to a touch or key in time</string>
+    <string name="problem_broadcast">Took too long to handle a system message</string>
+    <string name="problem_notification">A service did not show its notification in time</string>
+    <!-- %1$s is the name of the service -->
+    <string name="problem_service">A background service took too long: %1$s</string>
+    <string name="problem_segv">Used memory it may not touch</string>
+    <string name="problem_abrt">Stopped itself after an error</string>
+    <string name="problem_bus">Used a broken memory address</string>
+    <string name="problem_fpe">Impossible calculation, like dividing by zero</string>
+    <string name="problem_ill">Ran code this phone does not understand</string>
+    <string name="problem_trap">Hit a built-in safety stop</string>
+    <!-- %1$s is a signal, like SIGKILL -->
+    <string name="problem_other_process">Another process ended it (%1$s)</string>
+    <!-- A row in a crash report that opens the lines it hides -->
+    <plurals name="trace_android">
+        <item quantity="one">Show %1$,d line from Android</item>
+        <item quantity="other">Show %1$,d lines from Android</item>
+    </plurals>
+    <plurals name="trace_technical">
+        <item quantity="one">Show %1$,d technical line</item>
+        <item quantity="other">Show %1$,d technical lines</item>
+    </plurals>
+    <string name="trace_inside">Inside Android, not in the app\'s own code</string>
+    <!-- %1$s is a place in the code -->
+    <string name="trace_library">%1$s (a library)</string>
+    <!-- %1$s is a file, %2$s the function in it -->
+    <string name="trace_place">%1$s, in %2$s</string>
+
+    <!-- What a crash means, for people who do not read code -->
+    <string name="meaning_anr">The app was stuck, so Android offered to close it.</string>
+    <string name="meaning_outside">Something outside the app stopped it. This is not a bug in the app by itself.</string>
+    <string name="meaning_native">The part of the app written in C or C++ broke.</string>
+    <!-- %1$s is the name of the permission, like CAMERA -->
+    <string name="meaning_permission">The app did something that needs the %1$s permission, and it does not have it.</string>
+    <string name="meaning_null">The app used something that was not there yet.</string>
+    <string name="meaning_adb">It was crashed on purpose with a command, usually for a test.</string>
+    <string name="meaning_memory">The app ran out of memory.</string>
+    <string name="meaning_stack">The app kept calling itself until there was no room left.</string>
+    <string name="meaning_security">The app did something Android does not allow it to do.</string>
+    <string name="meaning_bounds">The app asked for an item past the end of a list or text.</string>
+    <string name="meaning_cast">The app mistook one kind of data for another.</string>
+    <string name="meaning_number">The app read a text as a number, but it is not one.</string>
+    <string name="meaning_arithmetic">An impossible calculation, usually dividing by zero.</string>
+    <string name="meaning_concurrent">The app changed a list while it was still going through it.</string>
+    <string name="meaning_missing_code">Part of the code is missing. The app may not fit this Android version, or was built wrong.</string>
+    <string name="meaning_missing_library">A native library is missing or does not fit this phone.</string>
+    <string name="meaning_network">The app used the internet on the thread that draws the screen, which Android forbids.</string>
+    <string name="meaning_wrong_thread">The app changed the screen from a background thread, which Android forbids.</string>
+    <string name="meaning_activity">The app tried to open a screen or app that is not there.</string>
+    <string name="meaning_resource">The app asked for a text, picture or layout it does not contain.</string>
+    <string name="meaning_window">The app tried to show a window on a screen that was already closed.</string>
+    <string name="meaning_service_late">A background service did not show its notification in time.</string>
+    <string name="meaning_service_background">The app started a service from the background, which Android forbids.</string>
+    <string name="meaning_too_large">The app sent too much data at once to another part of Android.</string>
+    <string name="meaning_dead">The other side the app was talking to had already stopped.</string>
+
+    <!-- Notifications -->
+    <string name="notify_watch">Crash watch and recording</string>
+    <string name="notify_recorded">Recording saved</string>
+    <!-- %1$s is an app, %2$s the kind of crash -->
+    <string name="notify_crash">%1$s: %2$s</string>
+    <string name="watch_start_shizuku">Start Shizuku to go on watching for crashes</string>
+    <string name="watch_open_sift">Open Sift to go on watching for crashes</string>
+    <string name="recording_paused">Recording paused</string>
+    <!-- Mark: remember this moment in a recording -->
+    <string name="mark">Mark</string>
+    <string name="stop">Stop</string>
+    <string name="watch_asks">Android asks for log access when Sift is open</string>
+    <string name="watch_denied">Android did not allow log access. Leave Sift, come back in a minute and choose Allow.</string>
+    <string name="watch_stopped">The crash watch stopped</string>
+    <string name="watch_shizuku_stopped">Shizuku stopped. Start it again.</string>
+    <!-- The name a mark gets: Mark 1, Mark 2 -->
+    <string name="mark_number">Mark %1$s</string>
+
+    <!-- Reading the log -->
+    <string name="access_adb">ADB permission</string>
+    <string name="access_shizuku" translatable="false">Shizuku</string>
+    <string name="access_root">Root</string>
+    <string name="collector_stopped">Reading the log stopped</string>
+    <!-- %1$s is a technical message in English -->
+    <string name="collector_trouble">Reading the log did not work: %1$s</string>
+    <string name="access_choose">Choose how Sift reads logs first</string>
+    <string name="access_no_permission">The READ_LOGS permission is missing</string>
+    <string name="access_shizuku_off">Shizuku is not running</string>
+    <string name="access_shizuku_no">Shizuku has not allowed Sift yet</string>
+    <string name="collector_garbled">The collector sent something unreadable</string>
+    <string name="access_shizuku_silent">Shizuku did not answer</string>
+
+    <!-- Recording -->
+    <!-- What a recording covers when no app is picked -->
+    <string name="plan_everything">Everything</string>
+    <string name="plan_opens">Opens the app</string>
+    <string name="plan_crash">Stops when it crashes</string>
+    <string name="plan_filters">Your filters</string>
+    <string name="plan_floating">Floating window</string>
+    <string name="plan_until">Until you stop it</string>
+    <plurals name="plan_from">
+        <item quantity="one">From %1$d min ago</item>
+        <item quantity="other">From %1$d min ago</item>
+    </plurals>
+    <plurals name="plan_after">
+        <item quantity="one">Stops after %1$d min</item>
+        <item quantity="other">Stops after %1$d min</item>
+    </plurals>
+    <!-- %1$s is an app, %2$s how many more apps -->
+    <string name="plan_apps">%1$s +%2$s</string>
+    <string name="record_denied">Android stopped the log. Open Sift to go on.</string>
+    <string name="past_denied">Android did not allow reading the log</string>
+    <string name="saved_lines">Saved lines</string>
+    <plurals name="finish_minutes">
+        <item quantity="one">Recorded %1$d min.</item>
+        <item quantity="other">Recorded %1$d min.</item>
+    </plurals>
+    <!-- %1$s is an app -->
+    <string name="finish_crashed">%1$s crashed.</string>
+    <!-- %1$s is a size, like 200 MB -->
+    <string name="finish_full">%1$s is full.</string>
+    <!-- %1$s is a technical message -->
+    <string name="finish_failed">Recording stopped: %1$s</string>
+    <!-- %1$s is a sentence that says why the recording ended -->
+    <string name="finish_saved">%1$s Recording saved.</string>
+    <string name="float_ask">Allow it in the phone\'s app settings</string>
+    <string name="float_hide">Hide window</string>
+    <string name="float_refused">The phone did not allow the window</string>
+    <!-- %1$s is what is recorded: an app or Everything -->
+    <string name="float_waiting">Waiting for %1$s…</string>
+    <string name="record_everything">Record everything</string>
+    <!-- %1$s is an app -->
+    <string name="record_what">Record %1$s</string>
+    <string name="record_pick_app">Pick app</string>
+    <string name="record_options">Options</string>
+    <string name="record_quick">Quick start</string>
+    <string name="record_catch">Catch a crash</string>
+    <string name="record_catch_about">Opens an app and records until it crashes</string>
+    <string name="record_last">Save the last 5 minutes</string>
+    <string name="record_last_name">Last 5 minutes</string>
+    <string name="record_minute">One minute of everything</string>
+    <string name="record_minute_about">Stops by itself</string>
+    <string name="recording">Recording</string>
+    <string name="record_last_about">Something just happened? Keep it.</string>
+    <string name="count_lines">Lines</string>
+    <string name="count_errors">Errors</string>
+    <string name="count_marks">Marks</string>
+    <string name="count_size">Size</string>
+    <string name="mark_add">Add a mark</string>
+    <string name="mark_hint">What just happened?</string>
+    <string name="mark_about">It is saved with the time, so you can jump to it later.</string>
+    <string name="mark_done">Marked. Hold the button to give it a name.</string>
+    <!-- A button: shows the lines in a small window on top of other apps -->
+    <string name="record_float">Float</string>
+    <string name="allow_overlay">Allow Sift to show over other apps</string>
+    <string name="record_first_line">Waiting for the first line…</string>
+    <string name="record_empty">Recordings are kept here. They go on when you leave Sift.</string>
+    <string name="no_errors">No errors</string>
+    <!-- %1$s is the size of all recordings, like 3 MB -->
+    <string name="record_saved">Saved · %1$s</string>
+    <string name="save_zip">Save ZIP to a folder</string>
+    <string name="save_text">Save as text file</string>
+    <string name="rename">Rename</string>
+    <string name="rename_bad">That name can not be used</string>
+    <string name="recording_delete_ask">Delete this recording?</string>
+    <string name="record_wave">Lines a second</string>
+    <string name="sheet_already">Already recording</string>
+    <string name="remove">Remove</string>
+    <string name="pick_app">Pick an app</string>
+    <string name="sheet_add_app">Add another app</string>
+    <string name="sheet_now_everything">Now set to everything on the phone</string>
+    <string name="sheet_from">Start from</string>
+    <string name="sheet_now">Now</string>
+    <string name="sheet_after">Stop after</string>
+    <string name="sheet_when_i_stop">When I stop it</string>
+    <string name="sheet_open">Open the app</string>
+    <string name="sheet_open_about">Goes there right after starting</string>
+    <string name="sheet_crash">Stop when it crashes</string>
+    <string name="sheet_crash_about">Saves the recording and tells you</string>
+    <string name="sheet_floating_about">Live lines on top of other apps</string>
+    <string name="sheet_filters">Use my filters</string>
+    <string name="sheet_open_yourself">Open the app yourself</string>
+    <string name="jump_to">Jump to</string>
+    <string name="only_errors">Only errors</string>
+    <string name="nothing_logged">Nothing was logged</string>
+    <string name="jump_none">No marks or errors in here</string>
+    <string name="jump_crash">Crash</string>
+    <string name="jump_mark">Your mark</string>
+    <string name="jump_end">Go to the end</string>
+    <string name="timeline">Timeline. Touch to jump.</string>
+    <string name="lines_newest">the newest</string>
+
+    <!-- Ask AI -->
+    <string name="ai_claude" translatable="false">Claude</string>
+    <string name="ai_openai" translatable="false">OpenAI</string>
+    <string name="ai_gemini" translatable="false">Gemini</string>
+    <string name="ai_custom">Compatible server</string>
+    <string name="ai_key_optional">Leave empty if not needed</string>
+    <plurals name="ai_over_limit">
+        <item quantity="one">This would pass your daily limit of %1$,d token (Settings, AI)</item>
+        <item quantity="other">This would pass your daily limit of %1$,d tokens (Settings, AI)</item>
+    </plurals>
+    <string name="ai_provider_error">The provider reported an error</string>
+    <string name="ai_declined">The model declined to answer this one. Try fewer lines or another model.</string>
+    <string name="ai_cut_off">(The answer was cut off at its length limit.)</string>
+    <string name="ai_empty">The provider sent an empty answer</string>
+    <string name="ai_no_address">Set the server address first</string>
+    <!-- %1$s is a company, like OpenAI -->
+    <string name="ai_no_key">Add your %1$s API key first</string>
+    <string name="ai_https">Use an https address; http only works on your own network</string>
+    <!-- %1$s is what the provider answered -->
+    <string name="ai_error_key">The key was not accepted. %1$s</string>
+    <string name="ai_error_model">Model or address not found. %1$s</string>
+    <string name="ai_error_rate">Rate limit or out of credit. %1$s</string>
+    <string name="ai_error_other">Error %1$s. %2$s</string>
+    <string name="ai_first">What do these logs mean? Is anything wrong?</string>
+    <plurals name="ai_reading">
+        <item quantity="one">Reading %1$,d line…</item>
+        <item quantity="other">Reading %1$,d lines…</item>
+    </plurals>
+    <string name="ai_thinking">Thinking…</string>
+    <!-- %1$s is a number of seconds -->
+    <string name="ai_thinking_for">Thinking… %1$s s</string>
+    <string name="ai_will_send">What will be sent</string>
+    <string name="ai_was_sent">What was sent</string>
+    <string name="ai_preparing">Preparing…</string>
+    <plurals name="ai_sent_lines">
+        <item quantity="one">%1$,d line, personal details hidden</item>
+        <item quantity="other">%1$,d lines, personal details hidden</item>
+    </plurals>
+    <string name="ai_reads">What the AI reads</string>
+    <string name="ai_reads_about">Personal details are replaced with &lt;…&gt;</string>
+    <plurals name="ai_tokens_all">
+        <item quantity="one">%1$,d token in all</item>
+        <item quantity="other">%1$,d tokens in all</item>
+    </plurals>
+    <string name="ai_ask_these">Ask about these lines</string>
+    <string name="ai_ask_more">Ask more</string>
+    <!-- The button that sends a question -->
+    <string name="ask">Ask</string>
+    <string name="ai_stopping">Stopping</string>
+    <string name="ai_to_end">Go to the end</string>
+    <!-- %2$s of the %1$,d lines are sent, %3$s is a number of tokens (pieces of text the AI counts) -->
+    <plurals name="ai_info">
+        <item quantity="one">%2$s of %1$,d line, about %3$s tokens</item>
+        <item quantity="other">%2$s of %1$,d lines, about %3$s tokens</item>
+    </plurals>
+    <plurals name="ai_hidden">
+        <item quantity="one">%1$,d personal detail hidden</item>
+        <item quantity="other">%1$,d personal details hidden</item>
+    </plurals>
+    <string name="ai_what">What do you want to know?</string>
+    <string name="ai_q_wrong">What went wrong, and why?</string>
+    <string name="ai_q_trouble">Which app causes the most trouble?</string>
+    <string name="ai_q_danger">Is any of this dangerous?</string>
+    <string name="ai_q_now">What should I do now?</string>
+    <string name="ai_q_simpler">Explain it simpler</string>
+    <string name="ai_q_sure">How sure are you?</string>
+    <string name="ai_q_app">Which app is it?</string>
+    <string name="ai_settings">AI settings</string>
+    <string name="ai_copy_all">Copy everything</string>
+    <string name="ai_delete">Delete this talk</string>
+    <string name="ai_delete_ask">Delete this talk?</string>
+    <string name="ai_your_question">Your question</string>
+    <string name="ai_change">Change and ask again</string>
+    <plurals name="ai_based_on">
+        <item quantity="one">Based on %1$,d line</item>
+        <item quantity="other">Based on %1$,d lines</item>
+    </plurals>
+    <string name="ai_copy_answer">Copy answer</string>
+    <string name="ai_again">Answer again</string>
+    <string name="no_internet">There is no internet connection.</string>
+    <string name="ai_slow">The server did not answer in time.</string>
+    <string name="went_wrong">Something went wrong.</string>
+    <string name="ai_stopped">Stopped</string>
+    <string name="ai_no_answer">No answer</string>
+    <!-- %1$s is the number of a log line -->
+    <string name="ai_line">Line %1$s</string>
+    <string name="ask_about">You see what will be sent before anything leaves the phone.</string>
+    <string name="ask_no_key">Add your AI key first</string>
+    <string name="ask_no_key_about">Claude, OpenAI, Gemini or your own server</string>
+    <string name="ask_look_at">Look at</string>
+    <string name="ask_last2">The last 2 minutes</string>
+    <string name="ask_last2_about">Something just went wrong</string>
+    <string name="ask_last2_title">Last 2 minutes</string>
+    <string name="ask_last2_question">Something just went wrong on my phone. What happened in these logs?</string>
+    <string name="ask_app">One app</string>
+    <string name="ask_app_about">What it did in the last 30 minutes</string>
+    <!-- A question to the AI. %1$s is the app, %2$s its technical name. -->
+    <string name="ask_app_question">What was %1$s (%2$s) doing? Is anything wrong with it?</string>
+    <string name="ask_crash">The latest crash</string>
+    <string name="ask_slow">Why is my phone slow or hot?</string>
+    <string name="ask_slow_about">Reads the last 30 minutes</string>
+    <string name="ask_slow_title">Slow or hot</string>
+    <string name="ask_slow_question">My phone feels slow or hot. Do these logs show which app or part is causing it?</string>
+    <string name="ask_check">General check</string>
+    <string name="ask_check_about">Reads the last 10 minutes</string>
+    <string name="ask_check_question">Sum up what happened on my phone in these logs. Is anything wrong?</string>
+    <string name="ask_logs">What Logs shows now</string>
+    <string name="ask_logs_about">With your search, level and filters</string>
+    <string name="ask_logs_empty">The list is empty</string>
+    <string name="ask_logs_title">From the Logs screen</string>
+    <string name="ask_earlier">Earlier answers</string>
+    <!-- %1$s is an app -->
+    <string name="ask_app_nothing">%1$s wrote nothing in that time</string>
+    <plurals name="usage_today">
+        <item quantity="one">%1$,d token today</item>
+        <item quantity="other">%1$,d tokens today</item>
+    </plurals>
+    <plurals name="usage_questions">
+        <item quantity="one">%1$,d question</item>
+        <item quantity="other">%1$,d questions</item>
+    </plurals>
+    <!-- %1$s is a percentage, %2$s a number of tokens -->
+    <string name="usage_part">%1$s of your limit of %2$s a day</string>
+    <string name="usage_no_limit">No daily limit</string>
+    <!-- %1$s is a number of tokens, %2$s a number of questions, both with their word -->
+    <string name="usage_days">Last 14 days: %1$s, %2$s</string>
+    <string name="ai_title">AI</string>
+    <string name="ai_about">Your own key, sent only to the provider you pick.</string>
+    <string name="ai_provider">Provider</string>
+    <string name="ai_anthropic" translatable="false">Anthropic</string>
+    <string name="ai_google" translatable="false">Google</string>
+    <string name="ai_custom_about">Ollama, LM Studio, OpenRouter and others</string>
+    <string name="ai_address">Server address</string>
+    <!-- %1$s is an address -->
+    <string name="example">For example %1$s</string>
+    <string name="ai_address_bad">Start with http:// or https://</string>
+    <string name="ai_key">API key</string>
+    <string name="ai_key_saved">Saved, encrypted on this phone</string>
+    <string name="optional">Optional</string>
+    <string name="not_set">Not set</string>
+    <!-- %1$s is a company, like OpenAI -->
+    <string name="ai_key_of">%1$s API key</string>
+    <string name="ai_key_new">Enter a new key, or save empty to remove</string>
+    <string name="ai_key_about">Stored encrypted. It is never put in backups or exports.</string>
+    <!-- Which AI model answers -->
+    <string name="ai_model">Model</string>
+    <string name="ai_model_choose">Choose one</string>
+    <string name="ai_model_name">Model name</string>
+    <!-- %1$s is a company, like OpenAI -->
+    <string name="ai_model_getting">Getting the list from %1$s…</string>
+    <string name="ai_model_failed">Could not get the list</string>
+    <string name="usage">Usage</string>
+    <string name="usage_limit">Daily limit</string>
+    <string name="usage_limit_about">Sift stops asking when it is reached</string>
+    <string name="usage_limit_title">Tokens a day</string>
+    <string name="usage_limit_none">No limit</string>
+    <string name="ai_privacy">Nothing is sent until you ask. Emails, addresses, keys, IDs and phone numbers are hidden first, but no filter catches everything, so look at the preview when it matters. Your provider\'s own page shows what it really costs.</string>
+
+    <!-- Settings -->
+    <string name="settings_reading">Reading</string>
+    <string name="settings_access">Log access</string>
+    <string name="settings_watch">Crash watch</string>
+    <string name="settings_watch_background">Watch in the background</string>
+    <string name="settings_watch_about">Also starts after a phone restart</string>
+    <string name="settings_autostart">Allow autostart</string>
+    <string name="settings_autostart_about">This phone stops Sift from coming back by itself until you allow it</string>
+    <string name="settings_autostart_failed">Allow autostart for Sift in the phone\'s settings</string>
+    <string name="crashes_java">Java crashes</string>
+    <string name="crashes_native">Native crashes</string>
+    <string name="crashes_anr">Apps not responding</string>
+    <string name="settings_notify">Save and notify</string>
+    <string name="settings_quiet">Save quietly</string>
+    <string name="settings_ignored">Ignored apps</string>
+    <string name="settings_ignored_add">Add an app…</string>
+    <!-- %1$s is the technical name of an app -->
+    <string name="settings_ignored_tap">%1$s, tap to watch again</string>
+    <string name="settings_list">Log list</string>
+    <string name="settings_date">Date</string>
+    <string name="settings_text_size">Text size</string>
+    <string name="settings_smaller">Smaller</string>
+    <string name="settings_larger">Larger</string>
+    <string name="settings_wrap">Wrap long lines</string>
+    <string name="settings_wrap_about">Off shows two rows of each</string>
+    <string name="settings_fold">Fold repeating lines</string>
+    <string name="settings_fold_about">One row with a count. Saving still keeps them all.</string>
+    <string name="settings_keep">Lines to keep</string>
+    <!-- Colours and light or dark -->
+    <string name="settings_look">Look</string>
+    <!-- The theme follows the phone -->
+    <string name="theme_phone">Phone</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_same">Theme: same as phone</string>
+    <string name="theme_is">Theme: %1$s</string>
+    <string name="colour_is">Colour: %1$s</string>
+    <string name="settings_black">True black</string>
+    <string name="settings_black_about">Saves battery on OLED screens</string>
+    <string name="settings_saved">Saved on this phone</string>
+    <string name="empty">Empty</string>
+    <string name="settings_crash_reports">Crash reports</string>
+    <string name="settings_answers">AI answers</string>
+    <string name="delete_recordings">Delete all recordings?</string>
+    <string name="delete_crash_reports">Delete all crash reports?</string>
+    <string name="delete_answers">Delete all AI answers?</string>
+    <!-- %1$s is the version, like 0.1.2 -->
+    <string name="settings_about">Sift %1$s. No ads, no tracking. The internet is used only when you ask AI.</string>
+
+    <!-- Choosing how to read logs -->
+    <string name="setup_shizuku_no">Shizuku said no</string>
+    <string name="setup_about">Android hides system logs from normal apps. Pick one way to unlock them.</string>
+    <string name="setup_checking">Checking…</string>
+    <string name="setup_in_use">In use</string>
+    <string name="setup_root_about">Everything, including live kernel logs (dmesg). Survives a restart.</string>
+    <string name="setup_shizuku_get">No root needed. Get the free Shizuku app first.</string>
+    <string name="setup_shizuku_start">Installed, but not started. Tap to open it.</string>
+    <string name="setup_shizuku_about">No root needed. Start Shizuku again after each phone restart.</string>
+    <string name="setup_shizuku_old">This Shizuku version is too old</string>
+    <string name="setup_shizuku_open">Open Shizuku and start it</string>
+    <string name="setup_adb">One command from a computer</string>
+    <string name="setup_adb_ready">The permission is there. Tap to use it.</string>
+    <string name="setup_adb_about">No root and no extra app. Run it once.</string>
+    <string name="setup_note">Without root, Android does not let any app follow the kernel log. On Android 13 and newer the computer way also makes Android ask you to allow log access each time.</string>
+    <string name="setup_background">In the background</string>
+    <string name="setup_watch">Watch for crashes</string>
+    <string name="setup_watch_about">Sleeps until something crashes, so it hardly uses battery</string>
+    <string name="setup_first">Choose an access method first</string>
+    <string name="setup_adb_title">Run this once</string>
+    <string name="setup_adb_how">Turn on USB debugging, connect the phone to a computer that has adb, and run:</string>
+    <string name="setup_adb_closes">Android closes Sift when the permission arrives. Just open it again.</string>
+    <string name="setup_check">Check</string>
+    <string name="setup_not_yet">Not granted yet</string>
+    <string name="setup_root_no">Root was not granted</string>
+    <string name="setup_root_kernelsu">KernelSU or APatch: these do not ask. Open the manager, go to Superuser, find Sift and switch it on.</string>
+    <string name="setup_root_magisk">Magisk: open Superuser and switch Sift on. If it is not in the list, tap Try again and choose Grant.</string>
+    <string name="setup_root_other">No root on this phone? Use Shizuku or the computer way instead.</string>
+    <string name="setup_ready">Ready</string>
+    <string name="setup_failed">It did not work. Try again.</string>
+
+    <!-- Pieces of the screen -->
+    <string name="picker_title">Choose an app</string>
+    <string name="picker_search">Search apps</string>
+    <string name="picker_few">Only a few apps here?</string>
+    <string name="picker_few_about">Allow \"Get installed apps\" for Sift in the phone\'s settings</string>
+    <string name="bars_none">Nothing yet</string>
+    <!-- Short numbers above a bar: 12k is 12 thousand, 1.5M is 1.5 million -->
+    <string name="thousands">%1$sk</string>
+    <string name="millions">%1$sM</string>
+    <string name="loading">Loading</string>
+    <string name="back">Back</string>
+    <string name="copy_too_long">Too long to copy. Share or save it instead.</string>
+    <string name="colour_black">Black and white</string>
+    <string name="colour_blue">Blue</string>
+    <string name="colour_green">Green</string>
+    <string name="colour_orange">Orange</string>
+    <string name="colour_pink">Pink</string>
+    <string name="colour_purple">Purple</string>
+    <string name="colour_teal">Teal</string>
 </resources>

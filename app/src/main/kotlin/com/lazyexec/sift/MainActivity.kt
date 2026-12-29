@@ -11,6 +11,7 @@ import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import com.lazyexec.sift.core.Prefs
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.crash.CrashPage
 import com.lazyexec.sift.crash.Crashes
 import com.lazyexec.sift.crash.CrashesPage
@@ -61,10 +62,10 @@ class MainActivity : Activity() {
                 ui,
                 content,
                 listOf(
-                    Triple(R.drawable.ic_home, R.drawable.ic_home_on, "Home"),
-                    Triple(R.drawable.ic_logs, R.drawable.ic_logs_on, "Logs"),
-                    Triple(R.drawable.ic_record, R.drawable.ic_record_on, "Record"),
-                    Triple(R.drawable.ic_crash, R.drawable.ic_crash_on, "Crashes"),
+                    Triple(R.drawable.ic_home, R.drawable.ic_home_on, str(R.string.tab_home)),
+                    Triple(R.drawable.ic_logs, R.drawable.ic_logs_on, str(R.string.tab_logs)),
+                    Triple(R.drawable.ic_record, R.drawable.ic_record_on, str(R.string.tab_record)),
+                    Triple(R.drawable.ic_crash, R.drawable.ic_crash_on, str(R.string.tab_crashes)),
                 ),
             ) {
                 open(it)
@@ -277,7 +278,7 @@ class MainActivity : Activity() {
         val code = 100 + results.size
         results[code] = done
         runCatching { @Suppress("DEPRECATION") startActivityForResult(i.addCategory(Intent.CATEGORY_OPENABLE), code) }
-            .onFailure { toast("No file picker on this phone") }
+            .onFailure { toast(str(R.string.no_file_picker)) }
     }
 
     @Deprecated("Deprecated in Java")
@@ -303,7 +304,8 @@ class MainActivity : Activity() {
         val asks = runCatching {
             @Suppress("DEPRECATION") (packageManager.getPermissionInfo(p, 0).protectionLevel and 0xf) ==
                 android.content.pm.PermissionInfo.PROTECTION_DANGEROUS
-        }.getOrDefault(false)
+        }
+            .getOrDefault(false)
         if (!asks || checkSelfPermission(p) == android.content.pm.PackageManager.PERMISSION_GRANTED) then()
         else {
             afterAsk = then

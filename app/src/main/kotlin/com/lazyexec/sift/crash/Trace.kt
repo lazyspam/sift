@@ -1,5 +1,9 @@
 package com.lazyexec.sift.crash
 
+import com.lazyexec.sift.R
+import com.lazyexec.sift.core.many
+import com.lazyexec.sift.core.str
+
 /** One row of a shortened report. A FOLD stands for the lines in [more]. */
 class TraceRow(val kind: Kind, val text: String, val more: List<String> = emptyList()) {
     enum class Kind {
@@ -38,7 +42,7 @@ fun trace(type: CrashType, pkg: String, text: String): Trace =
             Trace(text.lines().filter { it.isNotBlank() }.map { TraceRow(TraceRow.Kind.PLAIN, it) }, null, null)
     }
 
-private class Folder(private val what: String) {
+private class Folder(private val what: Int) {
     val rows = ArrayList<TraceRow>()
     private val run = ArrayList<String>()
 
@@ -54,7 +58,7 @@ private class Folder(private val what: String) {
     fun flush() {
         // A fold that hides one line only gets in the way.
         if (run.size == 1) rows += TraceRow(TraceRow.Kind.PLAIN, run[0].trim())
-        else if (run.isNotEmpty()) rows += TraceRow(TraceRow.Kind.FOLD, "${run.size} $what", run.toList())
+        else if (run.isNotEmpty()) rows += TraceRow(TraceRow.Kind.FOLD, many(what, run.size), run.toList())
         run.clear()
     }
 }
@@ -63,7 +67,7 @@ private fun javaTrace(pkg: String, text: String): Trace {
     val own =
         (if (pkg.startsWith("com.android.") || pkg.startsWith("com.google.")) pkg
         else pkg.split('.').take(2).joinToString(".")) + "."
-    val out = Folder("lines from Android")
+    val out = Folder(R.plurals.trace_android)
     var thread: String? = null
     var afterHead = false
     var where: String? = null
@@ -113,8 +117,8 @@ private fun javaTrace(pkg: String, text: String): Trace {
     return Trace(
         out.rows,
         where
-            ?: library?.let { "$it (a library)" }
-            ?: if (frames > 0) "Inside Android, not in the app's own code" else null,
+            ?: library?.let { str(R.string.trace_library, it) }
+            ?: if (frames > 0) str(R.string.trace_inside) else null,
         thread,
     )
 }
@@ -123,12 +127,12 @@ private fun javaTrace(pkg: String, text: String): Trace {
 private fun place(f: String): String {
     val m = Regex("""^([\w$.]+)\.([\w$<>-]+)\(([^)]*)\)""").find(f) ?: return f
     val (type, method, file) = m.destructured
-    return if (Regex("""[\w$]+\.(kt|java):\d+""").matches(file)) "$file, in $method"
+    return if (Regex("""[\w$]+\.(kt|java):\d+""").matches(file)) str(R.string.trace_place, file, method)
     else "${type.substringAfterLast('.')}.$method"
 }
 
 private fun nativeTrace(pkg: String, text: String): Trace {
-    val out = Folder("technical lines")
+    val out = Folder(R.plurals.trace_technical)
     var thread: String? = null
     var own: String? = null
     var first: String? = null
@@ -149,7 +153,9 @@ private fun nativeTrace(pkg: String, text: String): Trace {
                 val (no, path, call) = m.destructured
                 val name = path.substringAfterLast('/')
                 val line = "#$no $name" + if (call.isEmpty()) "" else "  $call"
-                val at = name + if (call.isEmpty()) "" else ", in " + call.substringBefore('(').substringBeforeLast('+')
+                val at =
+                    if (call.isEmpty()) name
+                    else str(R.string.trace_place, name, call.substringBefore('(').substringBeforeLast('+'))
                 val mine = pkg in path || path.startsWith("/data/app/")
                 if (first == null) first = at
                 if (mine) {
@@ -168,51 +174,46 @@ private fun nativeTrace(pkg: String, text: String): Trace {
 
 /** What this kind of crash usually means, for people who do not read stack traces. */
 fun meaning(type: CrashType, title: String): String? {
-    if (type == CrashType.ANR) return "The app was stuck, so Android offered to close it."
+    if (type == CrashType.ANR) return str(R.string.meaning_anr)
     if (type == CrashType.NATIVE)
-        return if ("SI_USER" in title) "Something outside the app stopped it. This is not a bug in the app by itself."
-        else "The part of the app written in C or C++ broke."
+        return if ("SI_USER" in title) str(R.string.meaning_outside) else str(R.string.meaning_native)
     Regex("""\b(?:[a-z]\w*\.)+permission\.([A-Z_]+)""")
         .find(title)
         ?.takeIf { "SecurityException" in title }
         ?.let {
-            return "The app did something that needs the ${it.groupValues[1]} permission, and it does not have it."
+            return str(R.string.meaning_permission, it.groupValues[1])
         }
     return when (problem(type, title).name) {
         "NullPointerException",
         "UninitializedPropertyAccessException",
-        "KotlinNullPointerException" -> "The app used something that was not there yet."
-        "CrashedByAdbException" -> "It was crashed on purpose with a command, usually for a test."
-        "OutOfMemoryError" -> "The app ran out of memory."
-        "StackOverflowError" -> "The app kept calling itself until there was no room left."
-        "SecurityException" -> "The app did something Android does not allow it to do."
+        "KotlinNullPointerException" -> str(R.string.meaning_null)
+        "CrashedByAdbException" -> str(R.string.meaning_adb)
+        "OutOfMemoryError" -> str(R.string.meaning_memory)
+        "StackOverflowError" -> str(R.string.meaning_stack)
+        "SecurityException" -> str(R.string.meaning_security)
         "IndexOutOfBoundsException",
         "ArrayIndexOutOfBoundsException",
-        "StringIndexOutOfBoundsException" -> "The app asked for an item past the end of a list or text."
-        "ClassCastException" -> "The app mistook one kind of data for another."
-        "NumberFormatException" -> "The app read a text as a number, but it is not one."
-        "ArithmeticException" -> "An impossible calculation, usually dividing by zero."
-        "ConcurrentModificationException" -> "The app changed a list while it was still going through it."
+        "StringIndexOutOfBoundsException" -> str(R.string.meaning_bounds)
+        "ClassCastException" -> str(R.string.meaning_cast)
+        "NumberFormatException" -> str(R.string.meaning_number)
+        "ArithmeticException" -> str(R.string.meaning_arithmetic)
+        "ConcurrentModificationException" -> str(R.string.meaning_concurrent)
         "NoSuchMethodError",
         "NoSuchFieldError",
         "NoClassDefFoundError",
         "ClassNotFoundException",
-        "AbstractMethodError" ->
-            "Part of the code is missing. The app may not fit this Android version, or was built wrong."
-        "UnsatisfiedLinkError" -> "A native library is missing or does not fit this phone."
-        "NetworkOnMainThreadException" ->
-            "The app used the internet on the thread that draws the screen, which Android forbids."
-        "CalledFromWrongThreadException" ->
-            "The app changed the screen from a background thread, which Android forbids."
-        "ActivityNotFoundException" -> "The app tried to open a screen or app that is not there."
-        "NotFoundException" -> "The app asked for a text, picture or layout it does not contain."
-        "BadTokenException" -> "The app tried to show a window on a screen that was already closed."
-        "ForegroundServiceDidNotStartInTimeException" -> "A background service did not show its notification in time."
-        "ForegroundServiceStartNotAllowedException" ->
-            "The app started a service from the background, which Android forbids."
-        "TransactionTooLargeException" -> "The app sent too much data at once to another part of Android."
+        "AbstractMethodError" -> str(R.string.meaning_missing_code)
+        "UnsatisfiedLinkError" -> str(R.string.meaning_missing_library)
+        "NetworkOnMainThreadException" -> str(R.string.meaning_network)
+        "CalledFromWrongThreadException" -> str(R.string.meaning_wrong_thread)
+        "ActivityNotFoundException" -> str(R.string.meaning_activity)
+        "NotFoundException" -> str(R.string.meaning_resource)
+        "BadTokenException" -> str(R.string.meaning_window)
+        "ForegroundServiceDidNotStartInTimeException" -> str(R.string.meaning_service_late)
+        "ForegroundServiceStartNotAllowedException" -> str(R.string.meaning_service_background)
+        "TransactionTooLargeException" -> str(R.string.meaning_too_large)
         "DeadObjectException",
-        "DeadSystemException" -> "The other side the app was talking to had already stopped."
+        "DeadSystemException" -> str(R.string.meaning_dead)
         else -> null
     }
 }

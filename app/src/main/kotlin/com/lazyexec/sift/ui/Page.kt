@@ -5,6 +5,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import com.lazyexec.sift.MainActivity
 import com.lazyexec.sift.R
+import com.lazyexec.sift.core.str
 
 /** One screen. It is built when first shown and told when it comes and goes. */
 abstract class Page(val a: MainActivity) {
@@ -53,7 +54,7 @@ abstract class Page(val a: MainActivity) {
             addView(
                 ui.line(if (tab) 22 else 8, 6, 8, 2).apply {
                     minimumHeight = ui.dp(54)
-                    if (!tab) addView(ui.button(R.drawable.ic_back, "Back") { a.pop() })
+                    if (!tab) addView(ui.button(R.drawable.ic_back, str(R.string.back)) { a.pop() })
                     addView(
                         ui.label(title, if (tab) 24 else 19, ui.text, true).apply {
                             tag = "title"

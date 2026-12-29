@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.lazyexec.sift.BuildConfig
 import com.lazyexec.sift.MainActivity
 import com.lazyexec.sift.R
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.toast
 import com.lazyexec.sift.work
 
@@ -24,7 +25,7 @@ private class AppItem(val pkg: String, val name: String, val info: android.conte
 private fun showApps(a: MainActivity, none: String?, done: (String) -> Unit) {
     val ui = a.ui
     val pm = a.packageManager
-    ui.sheet("Choose an app") { p, d ->
+    ui.sheet(str(R.string.picker_title)) { p, d ->
         var apps = emptyList<AppItem>()
         val shown = ArrayList<AppItem>()
         var query = ""
@@ -75,7 +76,7 @@ private fun showApps(a: MainActivity, none: String?, done: (String) -> Unit) {
             ad.notifyDataSetChanged()
         }
         p.addView(
-            ui.input("Search apps").apply {
+            ui.input(str(R.string.picker_search)).apply {
                 isSingleLine = true
                 onText {
                     query = it.trim()
@@ -123,8 +124,8 @@ private fun showApps(a: MainActivity, none: String?, done: (String) -> Unit) {
             if (apps.size < 5)
                 ui.row(
                     top,
-                    "Only a few apps here?",
-                    "Allow \"Get installed apps\" for Sift in the phone's settings",
+                    str(R.string.picker_few),
+                    str(R.string.picker_few_about),
                     ui.icon(R.drawable.ic_app, ui.accent),
                     ui.go(),
                 ) {
@@ -137,4 +138,5 @@ private fun showApps(a: MainActivity, none: String?, done: (String) -> Unit) {
 
 fun appInfo(a: MainActivity, pkg: String) = runCatching {
     a.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg")))
-}.onFailure { toast("Not installed") }
+}
+    .onFailure { toast(str(R.string.not_installed)) }

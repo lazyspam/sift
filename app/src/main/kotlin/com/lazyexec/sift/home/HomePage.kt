@@ -10,9 +10,10 @@ import com.lazyexec.sift.R
 import com.lazyexec.sift.ai.AskPage
 import com.lazyexec.sift.core.Names
 import com.lazyexec.sift.core.Prefs
-import com.lazyexec.sift.core.ago
 import com.lazyexec.sift.core.length
-import com.lazyexec.sift.core.plural
+import com.lazyexec.sift.core.many
+import com.lazyexec.sift.core.num
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.crash.Crashes
 import com.lazyexec.sift.crash.Notify
 import com.lazyexec.sift.crash.WatchService
@@ -33,6 +34,7 @@ import com.lazyexec.sift.ui.Page
 import com.lazyexec.sift.ui.Toggle
 import com.lazyexec.sift.ui.appIcon
 import com.lazyexec.sift.ui.dip
+import com.lazyexec.sift.ui.oneLine
 import com.lazyexec.sift.ui.tick
 
 class HomePage(a: MainActivity) : Page(a) {
@@ -72,7 +74,12 @@ class HomePage(a: MainActivity) : Page(a) {
 
     private fun recording() = Recorder.run {
         problem.ifEmpty {
-            "${length(took)} · ${plural(count, "line")}" + if (errors > 0) " · ${plural(errors, "error")}" else ""
+            listOfNotNull(
+                    length(took),
+                    many(R.plurals.lines, count),
+                    if (errors > 0) many(R.plurals.errors, errors) else null,
+                )
+                .joinToString(" · ")
         }
     }
 
@@ -86,10 +93,10 @@ class HomePage(a: MainActivity) : Page(a) {
             val r =
                 ui.row(
                     ui.group(body),
-                    "Recording ${Recorder.plan.label}",
+                    str(R.string.recording_what, Recorder.plan.label),
                     recording(),
                     if (pkg != null) appIcon(a, pkg) else ui.badge(R.drawable.ic_record_on, ui.red),
-                    ui.button(R.drawable.ic_stop, "Stop recording", ui.red) {
+                    ui.button(R.drawable.ic_stop, str(R.string.stop_recording), ui.red) {
                         Recorder.stop()?.let { f ->
                             fill()
                             a.push(RecordingPage(a, f))
@@ -110,7 +117,7 @@ class HomePage(a: MainActivity) : Page(a) {
         val access = Prefs.access
         val ok = access != Access.NONE
         val on = ok && Prefs.watch && WatchService.isRunning
-        val waiting = on && WatchService.status.let { it.isNotEmpty() && it != "ready" }
+        val waiting = on && WatchService.status.isNotEmpty()
         if (ok)
             body.addView(
                 ui.label(summary(), 14, ui.dim).apply {
@@ -127,7 +134,7 @@ class HomePage(a: MainActivity) : Page(a) {
         card.addView(
             View(a).apply {
                 background = ui.ripple(null, 28)
-                contentDescription = if (ok) "Crashes" else "Set up log access"
+                contentDescription = if (ok) str(R.string.tab_crashes) else str(R.string.home_setup)
                 setOnClickListener { if (ok) a.open(3) else a.push(SetupPage(a)) }
             },
             FrameLayout.LayoutParams(-1, -1),
@@ -141,9 +148,9 @@ class HomePage(a: MainActivity) : Page(a) {
                     ui.column().apply {
                         addView(
                             ui.label(
-                                if (!ok) "Set up log access"
-                                else if (waiting) "Crash watch is waiting"
-                                else if (on) "Watching for crashes" else "Crash watch is off",
+                                if (!ok) str(R.string.home_setup)
+                                else if (waiting) str(R.string.home_waiting)
+                                else if (on) str(R.string.watching) else str(R.string.watch_off),
                                 20,
                                 white,
                                 true,
@@ -152,7 +159,7 @@ class HomePage(a: MainActivity) : Page(a) {
                         if (!ok || waiting)
                             addView(
                                 ui.label(
-                                        if (ok) WatchService.status else "Works with root, Shizuku or a computer",
+                                        if (ok) WatchService.status else str(R.string.home_ways),
                                         13,
                                         soft,
                                     )
@@ -168,7 +175,7 @@ class HomePage(a: MainActivity) : Page(a) {
                             // Larger than it looks: a near miss would open the page behind it.
                             val t = Toggle(ui, Prefs.watch, true)
                             addView(t, FrameLayout.LayoutParams(ui.dp(54), ui.dp(32), Gravity.CENTER))
-                            contentDescription = "Watch for crashes, " + if (t.on) "on" else "off"
+                            contentDescription = str(if (t.on) R.string.home_watch_on else R.string.home_watch_off)
                             setOnClickListener {
                                 t.flip()
                                 it.tick()
@@ -183,7 +190,7 @@ class HomePage(a: MainActivity) : Page(a) {
         if (ok)
             card.addView(
                 FrameLayout(a).apply {
-                    contentDescription = "Log access: ${access.label}"
+                    contentDescription = str(R.string.home_access, access.label)
                     dip(.94f)
                     setOnClickListener { a.push(SetupPage(a)) }
                     addView(
@@ -201,7 +208,7 @@ class HomePage(a: MainActivity) : Page(a) {
                                 )
                             )
                             addView(
-                                ui.label(access.label, 13, white, true).apply { isSingleLine = true },
+                                ui.label(access.label, 13, white, true).apply { oneLine() },
                                 ui.lp(-2, -2, 0f, 6),
                             )
                         },
@@ -231,8 +238,8 @@ class HomePage(a: MainActivity) : Page(a) {
                         },
                         ui.lp(46, 48),
                     )
-                corner(R.drawable.ic_picture, "Change the picture") { picture() }
-                corner(R.drawable.ic_settings, "Settings") { a.push(SettingsPage(a)) }
+                corner(R.drawable.ic_picture, str(R.string.home_picture)) { picture() }
+                corner(R.drawable.ic_settings, str(R.string.home_settings)) { a.push(SettingsPage(a)) }
             },
             FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply {
                 topMargin = ui.dp(6)
@@ -242,8 +249,8 @@ class HomePage(a: MainActivity) : Page(a) {
         if (ok && !Notify.allowed && Prefs.watch)
             ui.row(
                 ui.group(body),
-                "Turn on notifications",
-                "So Sift can tell you when an app crashes",
+                str(R.string.home_notifications),
+                str(R.string.home_notifications_about),
                 ui.badge(R.drawable.ic_bell, ui.amber),
                 ui.go(),
             ) {
@@ -255,7 +262,10 @@ class HomePage(a: MainActivity) : Page(a) {
         val choose = { a.choose("image/*") { Cover.set(it) { refresh() } } }
         if (!Cover.own) choose()
         else
-            ui.pick("Picture", listOf("Choose another", "Use the dunes")) {
+            ui.pick(
+                str(R.string.home_picture_title),
+                listOf(str(R.string.home_picture_other), str(R.string.home_picture_dunes)),
+            ) {
                 if (it == 0) choose()
                 else {
                     Cover.clear()
@@ -273,14 +283,18 @@ class HomePage(a: MainActivity) : Page(a) {
         val all = Crashes.all()
         val start = lastWeek(all).first[6]
         val today = all.filter { it.time >= start }
-        if (today.isEmpty())
-            return if (all.isEmpty()) "No crashes so far"
-            else "No crashes today, the last one was ${ago(all[0].time).replaceFirstChar { it.lowercase() }}"
+        if (today.isEmpty()) {
+            val m =
+                ((System.currentTimeMillis() - (all.firstOrNull() ?: return str(R.string.home_none_ever)).time) /
+                        60_000)
+                    .toInt()
+                    .coerceAtLeast(1)
+            return if (m < 60) many(R.plurals.home_last_minutes, m)
+            else if (m < 48 * 60) many(R.plurals.home_last_hours, m / 60) else many(R.plurals.home_last_days, m / 1440)
+        }
         val by = today.groupBy { it.pkg }
         val worst = Names.label(by.maxByOrNull { it.value.size }!!.key)
-        return plural(today.size, "crash", "crashes") +
-            " today" +
-            if (by.size == 1) (if (today.size == 1) ", in " else ", all in ") + worst else ", mostly $worst"
+        return many(if (by.size == 1) R.plurals.home_today_all else R.plurals.home_today_mostly, today.size, worst)
     }
 
     private fun watch(on: Boolean) {
@@ -315,21 +329,27 @@ class HomePage(a: MainActivity) : Page(a) {
                     )
                     addView(
                         ui.label(name, 13).apply {
-                            isSingleLine = true
-                            setPadding(0, ui.dp(8), 0, 0)
+                            oneLine()
+                            setPadding(ui.dp(4), ui.dp(8), ui.dp(4), 0)
                         },
                         ui.lp(-2, -2),
                     )
                 },
                 ui.lp(0, -2, 1f),
             )
-        round(R.drawable.ic_ai, "Ask AI", "Ask AI about the log") { a.push(AskPage(a)) }
-        round(R.drawable.ic_record, "Record", "New recording") {
+        round(R.drawable.ic_ai, str(R.string.ask_ai), str(R.string.home_ask_about)) { a.push(AskPage(a)) }
+        round(R.drawable.ic_record, str(R.string.record), str(R.string.new_recording)) {
             if (!ok) a.push(SetupPage(a)) else if (Recorder.file != null) a.open(2) else recordSheet(a)
         }
-        round(R.drawable.ic_busy, "What's busy", "Who fills the log") { a.push(if (ok) BusyPage(a) else SetupPage(a)) }
+        round(R.drawable.ic_busy, str(R.string.busy_title), str(R.string.home_busy_about)) {
+            a.push(if (ok) BusyPage(a) else SetupPage(a))
+        }
         val on = Filters.all().count { it.enabled && !it.isEmpty }
-        round(R.drawable.ic_filter, if (on == 0) "Filters" else "Filters · $on", "Filters, $on on") {
+        round(
+            R.drawable.ic_filter,
+            str(R.string.filters) + if (on == 0) "" else " · ${num(on)}",
+            str(R.string.home_filters_on, num(on)),
+        ) {
             a.push(FiltersPage(a))
         }
     }
@@ -342,8 +362,8 @@ class HomePage(a: MainActivity) : Page(a) {
         if (week.isEmpty()) {
             ui.row(
                 g,
-                "No crashes this week",
-                if (Prefs.watch) "Sift is keeping an eye on it" else "Crash watch is off",
+                str(R.string.home_no_crashes),
+                if (Prefs.watch) str(R.string.home_watching) else str(R.string.watch_off),
                 ui.badge(R.drawable.ic_ok, ui.accent),
             )
             return
@@ -355,19 +375,21 @@ class HomePage(a: MainActivity) : Page(a) {
                 setOnClickListener { a.open(3) }
                 addView(
                     ui.line().apply {
-                        addView(ui.label("Crashes this week", 15, ui.text, true), ui.lp(0, -2, 1f))
-                        addView(ui.label("${week.size}", 15, ui.red, true))
+                        addView(ui.label(str(R.string.home_week), 15, ui.text, true), ui.lp(0, -2, 1f))
+                        addView(ui.label(num(week.size), 15, ui.red, true))
                     }
                 )
                 addView(
-                    ui.label("Mostly ${Names.label(worst.key)}", 13, ui.dim).apply { setPadding(0, ui.dp(2), 0, 0) }
+                    ui.label(str(R.string.home_mostly, Names.label(worst.key)), 13, ui.dim).apply {
+                        setPadding(0, ui.dp(2), 0, 0)
+                    }
                 )
                 addView(Bars(ui, per, names, ui.red), ui.lp(-1, 84, 0f, 0, 10))
             },
             LinearLayout.LayoutParams(-1, -2),
         )
 
-        val r = ui.group(body, "Latest")
+        val r = ui.group(body, str(R.string.home_latest))
         all.groupBy { it.pkg }.values.take(4).forEach { l -> crashGroup(a, r, l) }
     }
 }

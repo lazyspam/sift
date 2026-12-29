@@ -6,6 +6,8 @@ import com.lazyexec.sift.MainActivity
 import com.lazyexec.sift.R
 import com.lazyexec.sift.core.Clock
 import com.lazyexec.sift.core.Names
+import com.lazyexec.sift.core.many
+import com.lazyexec.sift.core.num
 import com.lazyexec.sift.ui.Ui
 import com.lazyexec.sift.ui.appIcon
 
@@ -35,13 +37,13 @@ fun crashGroup(a: MainActivity, g: ViewGroup, l: List<Crash>) {
         }
 }
 
-fun countBadge(ui: Ui, n: Int, text: String = "$n") =
+fun countBadge(ui: Ui, n: Int, text: String = num(n)) =
     ui.label(text, 13, ui.red, true).apply {
         gravity = Gravity.CENTER
         background = ui.round(ui.tint(ui.red, 0x1F), 11)
         minWidth = ui.dp(28)
         setPadding(ui.dp(8), ui.dp(2), ui.dp(8), ui.dp(2))
-        contentDescription = "$n crashes"
+        contentDescription = many(R.plurals.crashes, n)
     }
 
 fun crashIcon(t: CrashType) =

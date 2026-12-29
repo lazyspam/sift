@@ -17,6 +17,8 @@ import com.lazyexec.sift.ai.Answers
 import com.lazyexec.sift.app
 import com.lazyexec.sift.core.Names
 import com.lazyexec.sift.core.Prefs
+import com.lazyexec.sift.core.num
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.crash.CrashType
 import com.lazyexec.sift.crash.Crashes
 import com.lazyexec.sift.crash.WatchService
@@ -39,7 +41,7 @@ class SettingsPage(a: MainActivity) : Page(a) {
     private lateinit var body: LinearLayout
 
     override fun build() =
-        scroll("Settings") {
+        scroll(str(R.string.home_settings)) {
             body = ui.column()
             it.addView(body)
         }
@@ -76,22 +78,28 @@ class SettingsPage(a: MainActivity) : Page(a) {
 
     private fun fill() {
         body.removeAllViews()
-        val g = ui.group(body, "Reading")
-        ui.row(g, "Log access", null, ui.icon(R.drawable.ic_logs, ui.accent), ui.go(Prefs.access.label)) {
+        val g = ui.group(body, str(R.string.settings_reading))
+        ui.row(
+            g,
+            str(R.string.settings_access),
+            null,
+            ui.icon(R.drawable.ic_logs, ui.accent),
+            ui.go(Prefs.access.label),
+        ) {
             a.push(SetupPage(a))
         }
         ui.row(
             g,
-            "AI",
+            str(R.string.ai_title),
             null,
             ui.icon(R.drawable.ic_ai, ui.accent),
-            ui.go(if (Ai.ready()) Ai.provider.label else "Not set up"),
+            ui.go(if (Ai.ready()) Ai.provider.label else str(R.string.not_set_up)),
         ) {
             a.push(AiSettingsPage(a))
         }
         ui.row(
             g,
-            "Sources",
+            str(R.string.sources),
             Prefs.buffers.sorted().joinToString { Buffers.name(it) },
             ui.icon(R.drawable.ic_sources, ui.accent),
             ui.go(),
@@ -100,16 +108,16 @@ class SettingsPage(a: MainActivity) : Page(a) {
         }
         ui.row(
             g,
-            "Filters",
+            str(R.string.filters),
             null,
             ui.icon(R.drawable.ic_filter, ui.accent),
-            ui.go(Filters.all().size.let { if (it == 0) "None" else "$it" }),
+            ui.go(Filters.all().size.let { if (it == 0) str(R.string.none) else num(it) }),
         ) {
             a.push(FiltersPage(a))
         }
 
-        val c = ui.group(body, "Crash watch")
-        ui.toggle(c, "Watch in the background", "Also starts after a phone restart", Prefs.watch) {
+        val c = ui.group(body, str(R.string.settings_watch))
+        ui.toggle(c, str(R.string.settings_watch_background), str(R.string.settings_watch_about), Prefs.watch) {
             if (it && Prefs.access == Access.NONE) {
                 a.push(SetupPage(a))
             } else {
@@ -123,22 +131,21 @@ class SettingsPage(a: MainActivity) : Page(a) {
         if (autostart != null)
             ui.row(
                 c,
-                "Allow autostart",
-                "This phone stops Sift from coming back by itself until you allow it",
+                str(R.string.settings_autostart),
+                str(R.string.settings_autostart_about),
                 end = ui.go(),
             ) {
-                runCatching { a.startActivity(autostart) }
-                    .onFailure { toast("Allow autostart for Sift in the phone's settings") }
+                runCatching { a.startActivity(autostart) }.onFailure { toast(str(R.string.settings_autostart_failed)) }
             }
         CrashType.entries.forEach { t ->
             val plural =
                 when (t) {
-                    CrashType.JAVA -> "Java crashes"
-                    CrashType.NATIVE -> "Native crashes"
-                    CrashType.ANR -> "Apps not responding"
+                    CrashType.JAVA -> str(R.string.crashes_java)
+                    CrashType.NATIVE -> str(R.string.crashes_native)
+                    CrashType.ANR -> str(R.string.crashes_anr)
                 }
             val now = if (!Prefs.collects(t)) 2 else if (Prefs.notifies(t)) 0 else 1
-            val names = listOf("Save and notify", "Save quietly", "Ignore")
+            val names = listOf(str(R.string.settings_notify), str(R.string.settings_quiet), str(R.string.ignore))
             ui.row(c, plural, null, end = ui.go(names[now])) {
                 ui.pick(plural, names, now) { i ->
                     prefs.edit().putBoolean("collect_${t.name}", i != 2).putBoolean("notify_${t.name}", i == 0).apply()
@@ -147,12 +154,17 @@ class SettingsPage(a: MainActivity) : Page(a) {
                 }
             }
         }
-        ui.row(c, "Ignored apps", null, end = ui.go(if (Prefs.muted.isEmpty()) "None" else "${Prefs.muted.size}")) {
+        ui.row(
+            c,
+            str(R.string.settings_ignored),
+            null,
+            end = ui.go(if (Prefs.muted.isEmpty()) str(R.string.none) else num(Prefs.muted.size)),
+        ) {
             val l = Prefs.muted.sorted()
             ui.pick(
-                "Ignored apps",
-                l.map(Names::label) + "Add an app…",
-                subs = l.map { "$it, tap to watch again" } + "",
+                str(R.string.settings_ignored),
+                l.map(Names::label) + str(R.string.settings_ignored_add),
+                subs = l.map { str(R.string.settings_ignored_tap, it) } + "",
             ) { i ->
                 if (i < l.size) {
                     Prefs.muted = Prefs.muted - l[i]
@@ -165,11 +177,18 @@ class SettingsPage(a: MainActivity) : Page(a) {
             }
         }
 
-        val d = ui.group(body, "Log list")
+        val d = ui.group(body, str(R.string.settings_list))
         // A sample line shows what each choice does, without going back and forth to Logs.
         val sample = ui.column(16, 14, 16, 12)
         d.addView(sample, LinearLayout.LayoutParams(-1, -2))
-        val parts = listOf("time" to "Time", "date" to "Date", "app" to "App", "tag" to "Tag", "ids" to "Process")
+        val parts =
+            listOf(
+                "time" to str(R.string.line_time),
+                "date" to str(R.string.settings_date),
+                "app" to str(R.string.filter_app),
+                "tag" to str(R.string.line_tag),
+                "ids" to str(R.string.line_process),
+            )
         fun sample() {
             sample.removeAllViews()
             val h =
@@ -227,12 +246,12 @@ class SettingsPage(a: MainActivity) : Page(a) {
         chips()
         ui.row(
             d,
-            "Text size",
+            str(R.string.settings_text_size),
             null,
             end =
                 ui.line().apply {
                     val n =
-                        ui.label("${Prefs.textSize}", 15, ui.text, true).apply {
+                        ui.label(num(Prefs.textSize), 15, ui.text, true).apply {
                             gravity = Gravity.CENTER
                             fontFeatureSettings = "tnum"
                         }
@@ -245,32 +264,34 @@ class SettingsPage(a: MainActivity) : Page(a) {
                             setOnClickListener {
                                 it.tick()
                                 prefs.edit().putInt("text_size", (Prefs.textSize + by).coerceIn(9, 18)).apply()
-                                n.text = "${Prefs.textSize}"
+                                n.text = num(Prefs.textSize)
                                 sample()
                             }
                         }
-                    addView(step("−", "Smaller", -1), ui.lp(36, 36))
+                    addView(step("−", str(R.string.settings_smaller), -1), ui.lp(36, 36))
                     addView(n, ui.lp(38, -2))
-                    addView(step("+", "Larger", 1), ui.lp(36, 36))
+                    addView(step("+", str(R.string.settings_larger), 1), ui.lp(36, 36))
                 },
         )
-        ui.pref(d, "Wrap long lines", "Off shows two rows of each", "expanded", true) { sample() }
-        ui.pref(d, "Fold repeating lines", "One row with a count. Saving still keeps them all.", "fold", true)
-        choice(d, "Lines to keep", "keep", 50_000, listOf(10_000, 25_000, 50_000, 100_000), { "%,d".format(it) })
+        ui.pref(d, str(R.string.settings_wrap), str(R.string.settings_wrap_about), "expanded", true) { sample() }
+        ui.pref(d, str(R.string.settings_fold), str(R.string.settings_fold_about), "fold", true)
+        choice(d, str(R.string.settings_keep), "keep", 50_000, listOf(10_000, 25_000, 50_000, 100_000), { num(it) })
 
-        val l = ui.group(body, "Look")
+        val l = ui.group(body, str(R.string.settings_look))
         val themes = listOf("system", "light", "dark")
         val t = themes.indexOf(prefs.getString("theme", "system")).coerceAtLeast(0)
         l.addView(
             ui.line(4, 4, 4, 4).apply {
                 background = ui.round(ui.field, 18)
-                listOf("Phone", "Light", "Dark").forEachIndexed { i, s ->
+                listOf(str(R.string.theme_phone), str(R.string.theme_light), str(R.string.theme_dark)).forEachIndexed {
+                    i,
+                    s ->
                     addView(
                         ui.label(s, 14, if (i == t) ui.text else ui.dim, i == t).apply {
                             gravity = Gravity.CENTER
                             minHeight = ui.dp(36)
                             isSelected = i == t
-                            contentDescription = if (i == 0) "Theme: same as phone" else "Theme: $s"
+                            contentDescription = if (i == 0) str(R.string.theme_same) else str(R.string.theme_is, s)
                             background =
                                 ui.ripple(
                                     if (i == t) ui.round(if (ui.dark) ui.tint(ui.text, 0x2B) else ui.card, 14)
@@ -298,7 +319,7 @@ class SettingsPage(a: MainActivity) : Page(a) {
                     val c = if (ui.dark) dark else light
                     addView(
                         FrameLayout(a).apply {
-                            contentDescription = "Colour: ${Ui.ACCENT_NAMES[i]}"
+                            contentDescription = str(R.string.colour_is, str(Ui.ACCENT_NAMES[i]))
                             isSelected = i == now
                             dip(.9f)
                             setOnClickListener {
@@ -330,37 +351,42 @@ class SettingsPage(a: MainActivity) : Page(a) {
             },
             LinearLayout.LayoutParams(-1, -2),
         )
-        if (ui.dark) ui.pref(l, "True black", "Saves battery on OLED screens", "true_black", true) { a.recreate() }
+        if (ui.dark)
+            ui.pref(l, str(R.string.settings_black), str(R.string.settings_black_about), "true_black", true) {
+                a.recreate()
+            }
 
-        val s = ui.group(body, "Saved on this phone")
-        fun store(icon: Int, name: String, dir: String, what: String, clear: () -> Unit) {
+        val s = ui.group(body, str(R.string.settings_saved))
+        fun store(icon: Int, name: String, dir: String, ask: Int, clear: () -> Unit) {
             val r = ui.row(s, name, null, ui.icon(icon, ui.accent), ui.go("…"))
             work({
                 java.io.File(app.filesDir, dir).walk().filter { it.isFile && it != Recorder.file }.sumOf { it.length() }
             }) { b ->
                 r.findViewWithTag<TextView>("value").text =
-                    if (b == 0L) "Empty" else android.text.format.Formatter.formatShortFileSize(a, b)
+                    if (b == 0L) str(R.string.empty) else android.text.format.Formatter.formatShortFileSize(a, b)
                 if (b > 0) {
                     r.background = ui.ripple()
                     r.setOnClickListener {
-                        ui.confirm("Delete all $what?", "They can not be brought back.", "Delete") {
+                        ui.confirm(str(ask), str(R.string.delete_final_all), str(R.string.delete)) {
                             work(clear) { fill() }
                         }
                     }
                 }
             }
         }
-        store(R.drawable.ic_record, "Recordings", "recordings", "recordings") {
+        store(R.drawable.ic_record, str(R.string.recordings), "recordings", R.string.delete_recordings) {
             Recorder.list().forEach(Recorder::delete)
         }
-        store(R.drawable.ic_crash, "Crash reports", "crashes", "crash reports") {
+        store(R.drawable.ic_crash, str(R.string.settings_crash_reports), "crashes", R.string.delete_crash_reports) {
             Crashes.remove(Crashes.all().map { it.id }.toSet())
         }
-        store(R.drawable.ic_chat, "AI answers", "answers", "AI answers") { Answers.ids().forEach(Answers::remove) }
+        store(R.drawable.ic_chat, str(R.string.settings_answers), "answers", R.string.delete_answers) {
+            Answers.ids().forEach(Answers::remove)
+        }
 
         body.addView(
             ui.label(
-                    "Sift ${BuildConfig.VERSION_NAME}. No ads, no tracking. The internet is used only when you ask AI.",
+                    str(R.string.settings_about, BuildConfig.VERSION_NAME),
                     13,
                     ui.dim,
                 )

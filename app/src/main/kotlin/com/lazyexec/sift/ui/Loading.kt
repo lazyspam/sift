@@ -8,6 +8,8 @@ import android.graphics.Paint
 import android.graphics.Shader
 import android.os.SystemClock
 import android.view.View
+import com.lazyexec.sift.R
+import com.lazyexec.sift.core.str
 
 /**
  * Grey shapes standing where the content is going to be, with a soft light passing over them. Nothing shows for the
@@ -26,7 +28,7 @@ class Loading(private val ui: Ui, private val kind: Kind, private val rows: Int 
     private var since = 0L
 
     init {
-        contentDescription = "Loading"
+        contentDescription = str(R.string.loading)
     }
 
     override fun onAttachedToWindow() {

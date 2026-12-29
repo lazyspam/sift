@@ -9,7 +9,10 @@ import com.lazyexec.sift.MainActivity
 import com.lazyexec.sift.R
 import com.lazyexec.sift.core.Names
 import com.lazyexec.sift.core.Prefs
-import com.lazyexec.sift.core.plural
+import com.lazyexec.sift.core.many
+import com.lazyexec.sift.core.num
+import com.lazyexec.sift.core.percent
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.main
 import com.lazyexec.sift.reader.Access
 import com.lazyexec.sift.record.Plan
@@ -34,11 +37,11 @@ class BusyPage(a: MainActivity) : Page(a) {
 
     override fun build() =
         scroll(
-            "What's busy",
-            "Counting the last 10 minutes…",
+            str(R.string.busy_title),
+            str(R.string.busy_counting),
             actions =
                 listOf(
-                    ui.button(R.drawable.ic_past, "Count again") {
+                    ui.button(R.drawable.ic_past, str(R.string.busy_again)) {
                         loading()
                         count()
                     }
@@ -85,7 +88,7 @@ class BusyPage(a: MainActivity) : Page(a) {
                 } && (all.isEmpty() || tries++ < 10)
             ) {
                 val s = Live.state
-                view.setSub(if (s is Live.State.Failed) s.why else "Counting the last 10 minutes…")
+                view.setSub(if (s is Live.State.Failed) s.why else str(R.string.busy_counting))
                 if (s is Live.State.Failed) body.removeAllViews() else if (body.childCount == 0) loading()
                 main.postDelayed(::count, 1000)
                 return@snapshot
@@ -118,8 +121,7 @@ class BusyPage(a: MainActivity) : Page(a) {
     private fun draw(l: List<App>, n: Int, minutes: Double) {
         body.removeAllViews()
         view.setSub(
-            if (n == 0) "Nothing was logged in the last 10 minutes"
-            else "%,d lines, about %,d a minute".format(n, (n / minutes).toInt())
+            if (n == 0) str(R.string.busy_nothing) else many(R.plurals.busy_about, n, num((n / minutes).toInt()))
         )
         if (n == 0) return
         if (!drawn) body.appear()
@@ -132,9 +134,9 @@ class BusyPage(a: MainActivity) : Page(a) {
                 ui.row(
                     g,
                     name,
-                    plural(x.n, "line") + (if (x.bad > 0) " · ${plural(x.bad, "error")}" else ""),
+                    many(R.plurals.lines, x.n) + (if (x.bad > 0) " · ${many(R.plurals.errors, x.bad)}" else ""),
                     if (pkg != null) appIcon(a, pkg) else ui.badge(R.drawable.ic_chip),
-                    ui.label("${maxOf(1, x.n * 100L / n)}%", 14, ui.dim).apply {
+                    ui.label(percent(maxOf(1, (x.n * 100L / n).toInt())), 14, ui.dim).apply {
                         gravity = Gravity.END
                         layoutParams = ui.lp(38, -2)
                     },
@@ -158,16 +160,16 @@ class BusyPage(a: MainActivity) : Page(a) {
     private fun open(x: App, pkg: String?, name: String) {
         val tags = x.tags.entries.sortedByDescending { it.value }.take(4)
         ui.sheet(name) { p, d ->
-            val t = ui.group(p, "Writes the most")
+            val t = ui.group(p, str(R.string.busy_most))
             tags.forEach { (k, v) ->
-                ui.row(t, k.ifEmpty { "(no tag)" }, null, end = ui.label("%,d".format(v), 14, ui.dim))
+                ui.row(t, k.ifEmpty { str(R.string.busy_no_tag) }, null, end = ui.label(num(v), 14, ui.dim))
             }
             val g = ui.group(p)
             fun add(including: Boolean) {
                 Filters.put(
                     Filter(
                         System.nanoTime(),
-                        if (including) name else "Hide $name",
+                        if (including) name else str(R.string.hide_what, name),
                         including = including,
                         pkg = pkg ?: "",
                         uid = if (pkg == null) "${x.uid}" else "",
@@ -176,14 +178,14 @@ class BusyPage(a: MainActivity) : Page(a) {
                 d.dismiss()
                 a.openLogs()
             }
-            ui.row(g, "Show only this in Logs", null, ui.icon(R.drawable.ic_filter, ui.accent)) { add(true) }
-            ui.row(g, "Hide this from Logs", null, ui.icon(R.drawable.ic_mute, ui.accent)) { add(false) }
+            ui.row(g, str(R.string.busy_only), null, ui.icon(R.drawable.ic_filter, ui.accent)) { add(true) }
+            ui.row(g, str(R.string.busy_hide), null, ui.icon(R.drawable.ic_mute, ui.accent)) { add(false) }
             if (pkg != null) {
-                ui.row(g, "Record it", null, ui.icon(R.drawable.ic_record, ui.accent)) {
+                ui.row(g, str(R.string.busy_record), null, ui.icon(R.drawable.ic_record, ui.accent)) {
                     d.dismiss()
                     recordSheet(a, Plan(listOf(pkg)))
                 }
-                ui.row(g, "App info", null, ui.icon(R.drawable.ic_launch, ui.accent)) {
+                ui.row(g, str(R.string.app_info), null, ui.icon(R.drawable.ic_launch, ui.accent)) {
                     d.dismiss()
                     appInfo(a, pkg)
                 }

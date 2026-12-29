@@ -3,11 +3,14 @@ package com.lazyexec.sift.logs
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Process
+import com.lazyexec.sift.R
 import com.lazyexec.sift.core.Names
 import com.lazyexec.sift.core.Prefs
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.main
 import com.lazyexec.sift.reader.Frames
 import com.lazyexec.sift.reader.Launcher
+import com.lazyexec.sift.reader.trouble
 
 /**
  * The live log. The collector runs only while someone holds this (the Logs screen, or a page that reads the log).
@@ -145,7 +148,8 @@ object Live {
         val access = Prefs.access
         Thread(
                 {
-                    var why = "The collector stopped"
+                    var why = str(R.string.collector_stopped)
+                    var denied = false
                     try {
                         val r = Launcher.open(access, args)
                         engine.post { if (mine == generation) running = r else r.close() }
@@ -173,8 +177,11 @@ object Live {
                                                     kernelDenied = true
                                                     listener?.changed()
                                                 }
-                                            s == "logd-denied" -> why = DENIED
-                                            else -> why = s
+                                            s == "logd-denied" -> {
+                                                denied = true
+                                                why = str(R.string.logs_denied)
+                                            }
+                                            else -> why = trouble(s)
                                         }
                                     },
                                 )
@@ -187,7 +194,7 @@ object Live {
                         running = null
                         set(State.Failed(why))
                         // Asking again by ourselves would only bring the question back over and over.
-                        if (why != DENIED)
+                        if (!denied)
                             engine.postAtTime(
                                 { if (mine == generation && holders.isNotEmpty()) open() },
                                 RETRY,
@@ -239,7 +246,6 @@ object Live {
         main.post { listener?.reset(shown) }
     }
 
-    const val DENIED = "Android did not allow log access.\nWait a minute, tap here and choose Allow."
     private val RELEASE = Any()
     private val RETRY = Any()
 }

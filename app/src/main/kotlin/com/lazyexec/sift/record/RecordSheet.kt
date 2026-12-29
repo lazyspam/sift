@@ -5,6 +5,8 @@ import com.lazyexec.sift.MainActivity
 import com.lazyexec.sift.R
 import com.lazyexec.sift.core.Names
 import com.lazyexec.sift.core.Prefs
+import com.lazyexec.sift.core.many
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.logs.Filters
 import com.lazyexec.sift.logs.Levels
 import com.lazyexec.sift.reader.Access
@@ -20,12 +22,12 @@ fun recordSheet(a: MainActivity, first: Plan = Plan.last) {
         return
     }
     if (Recorder.file != null) {
-        toast("Already recording")
+        toast(str(R.string.sheet_already))
         return
     }
     val ui = a.ui
     var p = first
-    ui.sheet("New recording") { box, d ->
+    ui.sheet(str(R.string.new_recording)) { box, d ->
         fun fill() {
             box.removeAllViews()
             val g = ui.group(box)
@@ -35,7 +37,7 @@ fun recordSheet(a: MainActivity, first: Plan = Plan.last) {
                     Names.label(pkg),
                     pkg,
                     appIcon(a, pkg),
-                    ui.button(R.drawable.ic_close, "Remove") {
+                    ui.button(R.drawable.ic_close, str(R.string.remove)) {
                         p = p.copy(apps = p.apps - pkg)
                         fill()
                     },
@@ -43,8 +45,8 @@ fun recordSheet(a: MainActivity, first: Plan = Plan.last) {
             }
             ui.row(
                 g,
-                if (p.apps.isEmpty()) "Pick an app" else "Add another app",
-                if (p.apps.isEmpty()) "Now set to everything on the phone" else null,
+                if (p.apps.isEmpty()) str(R.string.pick_app) else str(R.string.sheet_add_app),
+                if (p.apps.isEmpty()) str(R.string.sheet_now_everything) else null,
                 ui.icon(if (p.apps.isEmpty()) R.drawable.ic_app else R.drawable.ic_plus, ui.accent),
                 ui.go(),
             ) {
@@ -70,49 +72,56 @@ fun recordSheet(a: MainActivity, first: Plan = Plan.last) {
                 }
             choice(
                 R.drawable.ic_level,
-                "Level",
+                str(R.string.level),
                 (2..7).toList(),
                 p.minPrio,
-                { if (it == 2) "All" else Levels.NAMES[it - 2] + if (it < 7) " and up" else "" },
+                Levels::up,
             ) {
                 p = p.copy(minPrio = it)
             }
             choice(
                 R.drawable.ic_past,
-                "Start from",
+                str(R.string.sheet_from),
                 listOf(0, 1, 5, 15, 30),
                 p.back,
-                { if (it == 0) "Now" else "$it min ago" },
+                { if (it == 0) str(R.string.sheet_now) else many(R.plurals.minutes_ago, it) },
             ) {
                 p = p.copy(back = it)
             }
             choice(
                 R.drawable.ic_timer,
-                "Stop after",
+                str(R.string.sheet_after),
                 listOf(0, 1, 5, 15, 30, 60),
                 p.minutes,
-                { if (it == 0) "When I stop it" else "$it min" },
+                { if (it == 0) str(R.string.sheet_when_i_stop) else many(R.plurals.minutes, it) },
             ) {
                 p = p.copy(minutes = it)
             }
             val t = ui.group(box)
             if (p.apps.isNotEmpty()) {
-                ui.toggle(t, "Open the app", "Goes there right after starting", p.launch) { p = p.copy(launch = it) }
-                ui.toggle(t, "Stop when it crashes", "Saves the recording and tells you", p.stopOnCrash) {
+                ui.toggle(t, str(R.string.sheet_open), str(R.string.sheet_open_about), p.launch) {
+                    p = p.copy(launch = it)
+                }
+                ui.toggle(t, str(R.string.sheet_crash), str(R.string.sheet_crash_about), p.stopOnCrash) {
                     p = p.copy(stopOnCrash = it)
                 }
             }
-            ui.toggle(t, "Floating window", "Live lines on top of other apps", p.floating && Floating.allowed) {
+            ui.toggle(
+                t,
+                str(R.string.plan_floating),
+                str(R.string.sheet_floating_about),
+                p.floating && Floating.allowed,
+            ) {
                 p = p.copy(floating = it)
                 if (it && !Floating.allowed) {
-                    toast("Allow Sift to show over other apps")
+                    toast(str(R.string.allow_overlay))
                     Floating.ask(a)
                 }
             }
             if (Filters.all().any { it.enabled && !it.isEmpty })
-                ui.toggle(t, "Use my filters", null, p.filters) { p = p.copy(filters = it) }
+                ui.toggle(t, str(R.string.sheet_filters), null, p.filters) { p = p.copy(filters = it) }
             box.addView(
-                ui.pill("Start recording") {
+                ui.pill(str(R.string.start_recording)) {
                     d.dismiss()
                     startRecording(a, p)
                 },
@@ -129,7 +138,7 @@ fun startRecording(a: MainActivity, p: Plan, remember: Boolean = true) {
         return
     }
     if (Recorder.file != null) {
-        toast("Already recording")
+        toast(str(R.string.sheet_already))
         return
     }
     a.askNotifications()
@@ -138,5 +147,5 @@ fun startRecording(a: MainActivity, p: Plan, remember: Boolean = true) {
     if (p.launch && p.apps.isNotEmpty())
         a.packageManager.getLaunchIntentForPackage(p.apps[0])?.let {
             a.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        } ?: toast("Open the app yourself")
+        } ?: toast(str(R.string.sheet_open_yourself))
 }

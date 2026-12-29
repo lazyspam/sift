@@ -4,6 +4,7 @@ import com.lazyexec.sift.ai.Digest
 import com.lazyexec.sift.ai.looseRefs
 import com.lazyexec.sift.ai.refsIn
 import com.lazyexec.sift.core.Clock
+import com.lazyexec.sift.core.texts
 import com.lazyexec.sift.crash.CrashAssembler
 import com.lazyexec.sift.crash.CrashReport
 import com.lazyexec.sift.crash.CrashType
@@ -19,10 +20,16 @@ import com.lazyexec.sift.logs.LogLine
 import com.lazyexec.sift.logs.Matcher
 import com.lazyexec.sift.logs.alike
 import org.junit.Assert.*
+import org.junit.Before
 import org.junit.Test
 
 class CoreTest {
     private var id = 0L
+
+    @Before
+    fun words() {
+        texts = English
+    }
 
     private fun line(
         tag: String,
@@ -197,8 +204,8 @@ class CoreTest {
                     "Caused by: java.lang.IllegalStateException: boom\n\tat okhttp3.Call.go(Call.kt:9)\n\tat com.one.app.Main\$1.onClick(Main.kt:42)\n\tat com.one.app.Main.x(Main.kt:50)\n\tat android.view.View.click(View.java:1)\n\t... 9 more",
             )
         assertEquals(
-            "HEAD java.lang.RuntimeException: outer\nPLAIN at android.app.A.a(A.java:1)\nFOLD 2 lines from Android\nHEAD Caused by: java.lang.IllegalStateException: boom\nPLAIN at okhttp3.Call.go(Call.kt:9)\n" +
-                "OWN at com.one.app.Main\$1.onClick(Main.kt:42)\nOWN at com.one.app.Main.x(Main.kt:50)\nFOLD 2 lines from Android",
+            "HEAD java.lang.RuntimeException: outer\nPLAIN at android.app.A.a(A.java:1)\nFOLD Show 2 lines from Android\nHEAD Caused by: java.lang.IllegalStateException: boom\nPLAIN at okhttp3.Call.go(Call.kt:9)\n" +
+                "OWN at com.one.app.Main\$1.onClick(Main.kt:42)\nOWN at com.one.app.Main.x(Main.kt:50)\nFOLD Show 2 lines from Android",
             t.brief(),
         )
         assertEquals("Main.kt:42, in onClick", t.where)
@@ -234,7 +241,7 @@ class CoreTest {
                     "      #00 pc 00000000000e25cc  /apex/x/libc.so (__epoll+12) (BuildId: 48c4)\n      #01 pc 0000000000017cfc  /data/app/com.two/lib/arm64/libtwo.so (offset 0x10) (two::Run::go(int, char*)+244) (BuildId: 81)",
             )
         assertEquals(
-            "FOLD 3 technical lines\nHEAD signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0\nFOLD 3 technical lines\nPLAIN #00 libc.so  __epoll+12\nOWN #01 libtwo.so  two::Run::go(int, char*)+244",
+            "FOLD Show 3 technical lines\nHEAD signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0\nFOLD Show 3 technical lines\nPLAIN #00 libc.so  __epoll+12\nOWN #01 libtwo.so  two::Run::go(int, char*)+244",
             t.brief(),
         )
         assertEquals("libtwo.so, in two::Run::go", t.where)

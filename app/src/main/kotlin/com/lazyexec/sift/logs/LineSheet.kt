@@ -9,6 +9,7 @@ import com.lazyexec.sift.ai.AiPage
 import com.lazyexec.sift.core.Clock
 import com.lazyexec.sift.core.Names
 import com.lazyexec.sift.core.export
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.record.Plan
 import com.lazyexec.sift.record.recordSheet
 import com.lazyexec.sift.toast
@@ -19,14 +20,14 @@ fun lineSheet(a: MainActivity, l: LogLine, live: Boolean, around: (() -> Unit)?)
     val ui = a.ui
     val pkg = Names.packages(l.uid).singleOrNull()
     val kernel = l.buffer == Buffers.KERNEL
-    val name = if (kernel) "Kernel" else if (pkg != null) Names.label(pkg) else Names.of(l.uid)
+    val name = if (kernel) str(R.string.buffer_kernel) else if (pkg != null) Names.label(pkg) else Names.of(l.uid)
     ui.sheet(null) { p, d ->
         ui.row(
                 p,
                 name,
-                pkg ?: if (kernel) "Linux itself" else "Part of Android",
+                pkg ?: if (kernel) str(R.string.line_linux) else str(R.string.line_android),
                 (if (pkg != null) appIcon(a, pkg) else ui.badge(R.drawable.ic_chip)),
-                ui.label(Levels.NAMES[l.prio.coerceIn(2, 7) - 2], 13, ui.level(l.prio), true),
+                ui.label(Levels.name(l.prio), 13, ui.level(l.prio), true),
             )
             .setPadding(ui.dp(24), ui.dp(4), ui.dp(24), ui.dp(8))
         p.addView(
@@ -46,10 +47,10 @@ fun lineSheet(a: MainActivity, l: LogLine, live: Boolean, around: (() -> Unit)?)
                 }
             )
         p.addView(View(a), ui.lp(1, 8))
-        fact("Time", Clock.full(l.time))
-        fact("Tag", l.tag.ifEmpty { "None" })
-        if (!kernel) fact("Process", "${l.pid}, thread ${l.tid}, user id ${l.uid}")
-        if (live) fact("Source", Buffers.name(l.buffer))
+        fact(str(R.string.line_time), Clock.full(l.time))
+        fact(str(R.string.line_tag), l.tag.ifEmpty { str(R.string.none) })
+        if (!kernel) fact(str(R.string.line_process), str(R.string.line_ids, "${l.pid}", "${l.tid}", "${l.uid}"))
+        if (live) fact(str(R.string.line_source), Buffers.name(l.buffer))
         p.addView(
             ui.line(8, 8, 8, 0).apply {
                 fun act(icon: Int, s: String, f: () -> Unit) =
@@ -72,37 +73,44 @@ fun lineSheet(a: MainActivity, l: LogLine, live: Boolean, around: (() -> Unit)?)
                         },
                         ui.lp(0, -2, 1f),
                     )
-                act(R.drawable.ic_copy, "Copy") { ui.copy(l.export()) }
-                act(R.drawable.ic_ai, "Explain") {
+                act(R.drawable.ic_copy, str(R.string.copy)) { ui.copy(l.export()) }
+                act(R.drawable.ic_ai, str(R.string.explain)) {
                     a.push(
                         AiPage(
                             a,
                             listOf(l),
-                            "What does this log line mean? Should I worry about it?",
-                            "One line from ${l.tag}",
+                            str(R.string.line_ask),
+                            str(R.string.line_from, l.tag),
                         )
                     )
                 }
-                if (around != null) act(R.drawable.ic_logs, "Around it", around)
-                act(R.drawable.ic_filter, "Filter") {
+                if (around != null) act(R.drawable.ic_logs, str(R.string.line_around), around)
+                act(R.drawable.ic_filter, str(R.string.line_filter)) {
                     val items =
                         arrayListOf<Pair<String, Filter>>(
-                            "Show only this tag" to Filter(System.nanoTime(), l.tag, tag = l.tag),
-                            "Hide this tag" to
-                                Filter(System.nanoTime(), "Hide ${l.tag}", including = false, tag = l.tag),
-                            "Hide messages like this" to alike(l),
+                            str(R.string.only_tag) to Filter(System.nanoTime(), l.tag, tag = l.tag),
+                            str(R.string.hide_tag) to
+                                Filter(
+                                    System.nanoTime(),
+                                    str(R.string.hide_what, l.tag),
+                                    including = false,
+                                    tag = l.tag,
+                                ),
+                            str(R.string.line_hide_alike) to alike(l),
                         )
                     if (pkg != null) {
-                        items += "Show only $name" to Filter(System.nanoTime(), name, pkg = pkg)
-                        items += "Hide $name" to Filter(System.nanoTime(), "Hide $name", including = false, pkg = pkg)
+                        items += str(R.string.only_what, name) to Filter(System.nanoTime(), name, pkg = pkg)
+                        items +=
+                            str(R.string.hide_what, name) to
+                                Filter(System.nanoTime(), str(R.string.hide_what, name), including = false, pkg = pkg)
                     }
-                    ui.pick("Filter", items.map { it.first }) { i ->
+                    ui.pick(str(R.string.line_filter), items.map { it.first }) { i ->
                         Filters.put(items[i].second)
-                        toast("Filter added")
+                        toast(str(R.string.line_filter_added))
                         a.openLogs()
                     }
                 }
-                if (pkg != null) act(R.drawable.ic_record, "Record") { recordSheet(a, Plan(listOf(pkg))) }
+                if (pkg != null) act(R.drawable.ic_record, str(R.string.record)) { recordSheet(a, Plan(listOf(pkg))) }
             }
         )
     }

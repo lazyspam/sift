@@ -1,6 +1,8 @@
 package com.lazyexec.sift.logs
 
+import com.lazyexec.sift.R
 import com.lazyexec.sift.app
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.core.writeSafely
 import java.io.File
 import java.util.regex.Pattern
@@ -61,12 +63,12 @@ data class Filter(
         val parts = ArrayList<String>()
         if (levels.isNotEmpty()) parts += levels.sorted().joinToString("") { Levels.letter(it).toString() }
         if (pkg.isNotEmpty()) parts += pkg
-        if (uid.isNotEmpty()) parts += "uid $uid"
-        if (pid.isNotEmpty()) parts += "pid $pid"
-        if (tid.isNotEmpty()) parts += "tid $tid"
-        if (tag.isNotEmpty()) parts += "tag $tag"
+        if (uid.isNotEmpty()) parts += str(R.string.filter_uid, uid)
+        if (pid.isNotEmpty()) parts += str(R.string.filter_pid, pid)
+        if (tid.isNotEmpty()) parts += str(R.string.filter_tid, tid)
+        if (tag.isNotEmpty()) parts += str(R.string.filter_tag, tag)
         if (content.isNotEmpty()) parts += "“$content”"
-        return parts.joinToString(" · ").ifEmpty { "Matches nothing yet" }
+        return parts.joinToString(" · ").ifEmpty { str(R.string.filter_empty) }
     }
 }
 
@@ -76,7 +78,7 @@ fun alike(l: LogLine): Filter {
     val like = Regex("\\d+").split(s).joinToString("\\d+") { if (it.isEmpty()) "" else Pattern.quote(it) }
     return Filter(
         System.nanoTime(),
-        "Hide “${s.take(40).trim()}”",
+        str(R.string.filter_hide_text, s.take(40).trim()),
         including = false,
         tag = if (l.tag.isEmpty()) "" else "^" + Pattern.quote(l.tag) + "$",
         content = "^$like",

@@ -6,6 +6,7 @@ import com.lazyexec.sift.R
 import com.lazyexec.sift.core.Clock
 import com.lazyexec.sift.core.Names
 import com.lazyexec.sift.core.Prefs
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.crash.CrashPage
 import com.lazyexec.sift.crash.Crashes
 import com.lazyexec.sift.logs.Live
@@ -26,9 +27,10 @@ class AskPage(a: MainActivity) : Page(a) {
 
     override fun build() =
         scroll(
-            "Ask AI",
+            str(R.string.ask_ai),
             ABOUT,
-            actions = listOf(ui.button(R.drawable.ic_settings, "AI settings") { a.push(AiSettingsPage(a)) }),
+            actions =
+                listOf(ui.button(R.drawable.ic_settings, str(R.string.ai_settings)) { a.push(AiSettingsPage(a)) }),
         ) {
             body = ui.column()
             it.addView(body)
@@ -53,8 +55,8 @@ class AskPage(a: MainActivity) : Page(a) {
         if (!Ai.ready()) {
             ui.row(
                 ui.group(body),
-                "Add your AI key first",
-                "Claude, OpenAI, Gemini or your own server",
+                str(R.string.ask_no_key),
+                str(R.string.ask_no_key_about),
                 ui.badge(R.drawable.ic_ai, ui.accent),
                 ui.go(),
             ) {
@@ -62,33 +64,34 @@ class AskPage(a: MainActivity) : Page(a) {
             }
         } else usage(a, ui.group(body), false) { a.push(AiSettingsPage(a)) }
 
-        val g = ui.group(body, "Look at")
+        val g = ui.group(body, str(R.string.ask_look_at))
         fun way(icon: Int, name: String, about: String, go: () -> Unit) =
             ui.row(g, name, about, ui.icon(icon, ui.accent), ui.go()) {
                 if (Prefs.access == Access.NONE) a.push(SetupPage(a)) else go()
             }
-        way(R.drawable.ic_past, "The last 2 minutes", "Something just went wrong") {
-            recent(2, "Last 2 minutes", "Something just went wrong on my phone. What happened in these logs?")
+        way(R.drawable.ic_past, str(R.string.ask_last2), str(R.string.ask_last2_about)) {
+            recent(2, str(R.string.ask_last2_title), str(R.string.ask_last2_question))
         }
-        way(R.drawable.ic_app, "One app", "What it did in the last 30 minutes") {
+        way(R.drawable.ic_app, str(R.string.ask_app), str(R.string.ask_app_about)) {
             pickApp(a, null) { p ->
-                recent(30, Names.label(p), "What was ${Names.label(p)} ($p) doing? Is anything wrong with it?", p)
+                recent(30, Names.label(p), str(R.string.ask_app_question, Names.label(p), p), p)
             }
         }
         Crashes.all().firstOrNull()?.let { c ->
-            way(R.drawable.ic_crash, "The latest crash", "${Names.label(c.pkg)}, ${Clock.short(c.time)}") {
+            way(R.drawable.ic_crash, str(R.string.ask_crash), "${Names.label(c.pkg)}, ${Clock.short(c.time)}") {
                 a.push(CrashPage(a, c))
             }
         }
-        way(R.drawable.ic_timer, "Why is my phone slow or hot?", "Reads the last 30 minutes") {
-            recent(30, "Slow or hot", "My phone feels slow or hot. Do these logs show which app or part is causing it?")
+        way(R.drawable.ic_timer, str(R.string.ask_slow), str(R.string.ask_slow_about)) {
+            recent(30, str(R.string.ask_slow_title), str(R.string.ask_slow_question))
         }
-        way(R.drawable.ic_ok, "General check", "Reads the last 10 minutes") {
-            recent(10, "General check", "Sum up what happened on my phone in these logs. Is anything wrong?")
+        way(R.drawable.ic_ok, str(R.string.ask_check), str(R.string.ask_check_about)) {
+            recent(10, str(R.string.ask_check), str(R.string.ask_check_question))
         }
-        way(R.drawable.ic_logs, "What Logs shows now", "With your search, level and filters") {
+        way(R.drawable.ic_logs, str(R.string.ask_logs), str(R.string.ask_logs_about)) {
             Live.snapshot(true) {
-                if (it.isEmpty()) toast("The list is empty") else a.push(AiPage(a, it, about = "From the Logs screen"))
+                if (it.isEmpty()) toast(str(R.string.ask_logs_empty))
+                else a.push(AiPage(a, it, about = str(R.string.ask_logs_title)))
             }
         }
 
@@ -96,7 +99,7 @@ class AskPage(a: MainActivity) : Page(a) {
         body.addView(old)
         work({ Answers.ids().take(20).mapNotNull(Answers::load) }) { l ->
             if (l.isEmpty()) return@work
-            val o = ui.group(old, "Earlier answers")
+            val o = ui.group(old, str(R.string.ask_earlier))
             l.forEach { x ->
                 ui.row(
                     o,
@@ -114,17 +117,17 @@ class AskPage(a: MainActivity) : Page(a) {
     private fun recent(minutes: Int, about: String, question: String, pkg: String? = null) {
         if (busy) return
         busy = true
-        view.setSub("Reading the log…")
+        view.setSub(str(R.string.reading_log))
         work({ runCatching { Recorder.past(minutes, pkg) } }) { r ->
             busy = false
             view.setSub(ABOUT)
             if (!on) return@work
-            r.onFailure { toast(it.message ?: "Could not read the log") }
+            r.onFailure { toast(it.message ?: str(R.string.no_log)) }
                 .onSuccess { l ->
                     if (l.isEmpty())
                         toast(
-                            if (pkg == null) "Nothing was logged in that time"
-                            else "${Names.label(pkg)} wrote nothing in that time"
+                            if (pkg == null) str(R.string.nothing_logged_then)
+                            else str(R.string.ask_app_nothing, Names.label(pkg))
                         )
                     else a.push(AiPage(a, l, question, about))
                 }
@@ -132,6 +135,7 @@ class AskPage(a: MainActivity) : Page(a) {
     }
 
     private companion object {
-        const val ABOUT = "You see what will be sent before anything leaves the phone."
+        val ABOUT
+            get() = str(R.string.ask_about)
     }
 }

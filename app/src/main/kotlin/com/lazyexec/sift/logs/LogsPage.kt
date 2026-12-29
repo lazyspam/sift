@@ -8,6 +8,9 @@ import com.lazyexec.sift.ai.AskPage
 import com.lazyexec.sift.core.Clock
 import com.lazyexec.sift.core.Export
 import com.lazyexec.sift.core.Prefs
+import com.lazyexec.sift.core.many
+import com.lazyexec.sift.core.num
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.reader.Access
 import com.lazyexec.sift.record.Recorder
 import com.lazyexec.sift.record.RecordingPage
@@ -31,10 +34,10 @@ class LogsPage(a: MainActivity) : LinesPage(a, true), Live.Listener {
         lineSheet(a, l, true) {
             Live.snapshot(false) { all ->
                 val i = all.indexOf(l)
-                if (i < 0) toast("Android has already dropped that part")
+                if (i < 0) toast(str(R.string.logs_dropped_part))
                 else
                     a.push(
-                        RecordingPage(a, "Around ${Clock.time(l.time).take(8)}", null, l) {
+                        RecordingPage(a, str(R.string.logs_around, Clock.time(l.time).take(8)), null, l) {
                             all.subList(maxOf(0, i - 300), minOf(all.size, i + 300)).toList()
                         }
                     )
@@ -42,41 +45,51 @@ class LogsPage(a: MainActivity) : LinesPage(a, true), Live.Listener {
         }
 
     override fun fillHead(h: LinearLayout) {
-        stop = ui.button(R.drawable.ic_stop, "Stop recording", ui.red) { toggleRecording() }
-        tune = ui.button(R.drawable.ic_tune, "Level, filters and sources") { tools() }
+        stop = ui.button(R.drawable.ic_stop, str(R.string.stop_recording), ui.red) { toggleRecording() }
+        tune = ui.button(R.drawable.ic_tune, str(R.string.logs_tune)) { tools() }
         pause =
-            ui.button(R.drawable.ic_pause, "Pause") {
+            ui.button(R.drawable.ic_pause, str(R.string.pause)) {
                 paused = !paused
                 if (!paused) refilter()
                 changed()
             }
         title =
             header(
-                "Logs",
-                "Reading the log…",
+                str(R.string.tab_logs),
+                str(R.string.reading_log),
                 true,
-                listOf(stop, searchButton(), tune, pause, ui.button(R.drawable.ic_more, "More") { menu() }),
+                listOf(stop, searchButton(), tune, pause, ui.button(R.drawable.ic_more, str(R.string.more)) { menu() }),
             )
         h.addView(title)
     }
 
     private fun tools() {
-        ui.sheet("Show") { p, d ->
+        ui.sheet(str(R.string.show)) { p, d ->
             val g = ui.group(p)
             val lv = Prefs.minPrio
-            ui.row(g, "Level", null, end = ui.go(if (lv <= 2) "All" else "${Levels.NAMES[lv - 2]} and up")) {
+            ui.row(g, str(R.string.level), null, end = ui.go(Levels.up(lv))) {
                 d.dismiss()
-                ui.pick("Show from", Levels.NAMES, lv - 2) {
+                ui.pick(str(R.string.show_from), Levels.names(), lv - 2) {
                     Prefs.minPrio = it + 2
                     refilter()
                     changed()
                 }
             }
-            ui.row(g, "Filters", null, end = ui.go(if (filters == 0) "None" else "$filters on")) {
+            ui.row(
+                g,
+                str(R.string.filters),
+                null,
+                end = ui.go(if (filters == 0) str(R.string.none) else str(R.string.logs_filters_on, num(filters))),
+            ) {
                 d.dismiss()
                 a.push(FiltersPage(a))
             }
-            ui.row(g, "Sources", null, end = ui.go(Prefs.buffers.sorted().joinToString { Buffers.name(it) })) {
+            ui.row(
+                g,
+                str(R.string.sources),
+                null,
+                end = ui.go(Prefs.buffers.sorted().joinToString { Buffers.name(it) }),
+            ) {
                 d.dismiss()
                 sources(a) { changed() }
             }
@@ -122,19 +135,22 @@ class LogsPage(a: MainActivity) : LinesPage(a, true), Live.Listener {
         val s = Live.state
         val sub =
             when {
-                Prefs.access == Access.NONE -> "Not set up yet"
-                paused -> "Paused · ${"%,d".format(list.all.size)} lines"
+                Prefs.access == Access.NONE -> str(R.string.logs_not_set_up)
+                paused -> many(R.plurals.logs_paused, list.all.size)
                 s is Live.State.Failed -> s.why
-                s === Live.State.Connecting || Live.total == 0 -> "Reading the log…"
+                s === Live.State.Connecting || Live.total == 0 -> str(R.string.reading_log)
                 else ->
-                    "%,d lines".format(list.all.size) +
-                        (if (list.all.size < Live.total) " of %,d".format(Live.total) else "") +
-                        (if (Live.dropped > 0) " · %,d skipped".format(Live.dropped) else "") +
-                        (if (Live.kernelDenied) " · kernel needs root" else "")
+                    listOfNotNull(
+                            if (list.all.size < Live.total) many(R.plurals.lines_of, Live.total, num(list.all.size))
+                            else many(R.plurals.lines, list.all.size),
+                            if (Live.dropped > 0) many(R.plurals.logs_skipped, Live.dropped.toInt()) else null,
+                            if (Live.kernelDenied) str(R.string.logs_kernel_root) else null,
+                        )
+                        .joinToString(" · ")
             }
         title.setSub(sub)
         pause.setImageResource(if (paused) R.drawable.ic_play else R.drawable.ic_pause)
-        pause.contentDescription = if (paused) "Resume" else "Pause"
+        pause.contentDescription = if (paused) str(R.string.resume) else str(R.string.pause)
         stop.visibility = if (Recorder.file != null) View.VISIBLE else View.GONE
         tune.imageTintList =
             android.content.res.ColorStateList.valueOf(if (Prefs.minPrio > 2 || filters > 0) ui.accent else ui.text)
@@ -143,9 +159,9 @@ class LogsPage(a: MainActivity) : LinesPage(a, true), Live.Listener {
         empty.visibility = if (list.lines.isEmpty() && !soon) View.VISIBLE else View.GONE
         empty.text =
             when {
-                Prefs.access == Access.NONE -> "Choose how Sift reads logs.\nTap here to set it up."
+                Prefs.access == Access.NONE -> str(R.string.logs_choose)
                 s is Live.State.Failed -> s.why
-                else -> "Nothing matches.\nLoosen the search, level or filters."
+                else -> str(R.string.logs_nothing_matches)
             }
         if (Prefs.access == Access.NONE) empty.setOnClickListener { a.push(SetupPage(a)) }
         else if (s is Live.State.Failed) {
@@ -167,23 +183,23 @@ class LogsPage(a: MainActivity) : LinesPage(a, true), Live.Listener {
         if (Recorder.file == null) recordSheet(a)
         else {
             Recorder.stop()
-            toast("Saved to recordings")
+            toast(str(R.string.saved_to_recordings))
         }
         changed()
     }
 
     private fun menu() =
         ui.pick(
-            "Logs",
+            str(R.string.tab_logs),
             listOf(
-                "Explain with AI",
-                if (Recorder.file == null) "Start recording" else "Stop recording",
-                "Save these lines",
-                "Share these lines",
-                "Recordings",
-                "Go to oldest",
-                "Clear the list",
-                "Restart",
+                str(R.string.explain_ai),
+                if (Recorder.file == null) str(R.string.start_recording) else str(R.string.stop_recording),
+                str(R.string.logs_save),
+                str(R.string.logs_share),
+                str(R.string.recordings),
+                str(R.string.logs_oldest),
+                str(R.string.logs_clear),
+                str(R.string.logs_restart),
             ),
         ) {
             when (it) {
@@ -191,7 +207,7 @@ class LogsPage(a: MainActivity) : LinesPage(a, true), Live.Listener {
                 1 -> toggleRecording()
                 2 -> {
                     val l = ArrayList(list.all)
-                    work({ Recorder.save(l) }) { toast("Saved to recordings") }
+                    work({ Recorder.save(l) }) { toast(str(R.string.saved_to_recordings)) }
                 }
                 3 -> {
                     val l = ArrayList(list.all)
@@ -210,7 +226,7 @@ class LogsPage(a: MainActivity) : LinesPage(a, true), Live.Listener {
         fun sources(a: MainActivity, done: () -> Unit) {
             val on = Prefs.buffers.toMutableSet()
             a.ui
-                .sheet("Sources") { p, _ ->
+                .sheet(str(R.string.sources)) { p, _ ->
                     val g = a.ui.group(p)
                     Buffers.ALL.forEach { b ->
                         a.ui.toggle(g, Buffers.name(b), Buffers.about(b), b in on) { if (it) on += b else on -= b }
@@ -218,7 +234,7 @@ class LogsPage(a: MainActivity) : LinesPage(a, true), Live.Listener {
                 }
                 .setOnDismissListener {
                     if (on != Prefs.buffers) {
-                        if (on.isEmpty()) toast("Keep at least one source")
+                        if (on.isEmpty()) toast(str(R.string.logs_keep_one))
                         else {
                             Prefs.buffers = on
                             Live.restart(true)

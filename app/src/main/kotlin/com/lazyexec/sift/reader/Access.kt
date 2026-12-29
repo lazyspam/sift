@@ -2,20 +2,29 @@ package com.lazyexec.sift.reader
 
 import android.content.pm.PackageManager
 import android.os.ParcelFileDescriptor
+import com.lazyexec.sift.R
 import com.lazyexec.sift.app
 import com.lazyexec.sift.core.Names
+import com.lazyexec.sift.core.str
 import java.io.Closeable
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import rikka.shizuku.Shizuku
 
-enum class Access(val label: String) {
-    NONE("Not set up"),
-    DIRECT("ADB permission"),
-    SHIZUKU("Shizuku"),
-    ROOT("Root"),
+enum class Access(private val text: Int) {
+    NONE(R.string.not_set_up),
+    DIRECT(R.string.access_adb),
+    SHIZUKU(R.string.access_shizuku),
+    ROOT(R.string.access_root);
+
+    val label
+        get() = str(text)
 }
+
+/** What the collector could not do, in words. */
+fun trouble(status: String): String =
+    if (status == "logd-closed") str(R.string.collector_stopped) else str(R.string.collector_trouble, status)
 
 /** The three ways to run the collector. */
 object Launcher {
@@ -57,15 +66,15 @@ object Launcher {
 
     fun open(access: Access, args: List<String>): Running =
         when (access) {
-            Access.NONE -> throw IOException("Choose how Sift reads logs first")
+            Access.NONE -> throw IOException(str(R.string.access_choose))
             Access.DIRECT -> {
-                if (!hasReadLogs) throw IOException("The READ_LOGS permission is missing")
+                if (!hasReadLogs) throw IOException(str(R.string.access_no_permission))
                 process(ProcessBuilder(listOf(binary) + args))
             }
             Access.ROOT -> process(ProcessBuilder("su", "-c", (listOf("exec", quote(binary)) + args).joinToString(" ")))
             Access.SHIZUKU -> {
-                if (!shizukuRunning) throw IOException("Shizuku is not running")
-                if (!shizukuGranted) throw IOException("Shizuku has not allowed Sift yet")
+                if (!shizukuRunning) throw IOException(str(R.string.access_shizuku_off))
+                if (!shizukuGranted) throw IOException(str(R.string.access_shizuku_no))
                 val fds = ShizukuShell.get().start((listOf(binary) + args).toTypedArray())
                 Running(ParcelFileDescriptor.AutoCloseInputStream(fds[0])) {
                     runCatching { fds[1].close() }

@@ -1,12 +1,17 @@
 package com.lazyexec.sift.crash
 
+import com.lazyexec.sift.R
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.logs.Buffers
 import com.lazyexec.sift.logs.LogLine
 
-enum class CrashType(val label: String) {
-    JAVA("Java crash"),
-    NATIVE("Native crash"),
-    ANR("Not responding"),
+enum class CrashType(private val text: Int) {
+    JAVA(R.string.crash_java),
+    NATIVE(R.string.crash_native),
+    ANR(R.string.crash_anr);
+
+    val label
+        get() = str(text)
 }
 
 class CrashReport(val time: Long, val type: CrashType, val pkg: String, val title: String, val text: String)
@@ -69,7 +74,7 @@ class CrashAssembler(private val packageOf: (Int) -> String?, private val emit: 
                     p.first.time,
                     p.type,
                     pkg?.substringBefore(':') ?: "unknown",
-                    (why ?: title ?: "Native crash").trim(),
+                    (why ?: title ?: "").trim(),
                     lines.joinToString("\n"),
                 )
             )

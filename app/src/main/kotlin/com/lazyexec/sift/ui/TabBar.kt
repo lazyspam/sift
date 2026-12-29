@@ -59,7 +59,8 @@ class TabBar(
             val t =
                 ui.label(name, 10.5, ui.text).apply {
                     gravity = Gravity.CENTER
-                    setPadding(0, ui.dp(2), 0, 0)
+                    oneLine()
+                    setPadding(ui.dp(4), ui.dp(2), ui.dp(4), 0)
                 }
             val box =
                 ui.column().apply {

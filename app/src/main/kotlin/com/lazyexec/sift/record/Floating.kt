@@ -23,7 +23,8 @@ import com.lazyexec.sift.MainActivity
 import com.lazyexec.sift.R
 import com.lazyexec.sift.app
 import com.lazyexec.sift.core.length
-import com.lazyexec.sift.core.plural
+import com.lazyexec.sift.core.many
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.logs.Levels
 import com.lazyexec.sift.toast
 import com.lazyexec.sift.ui.MEDIUM
@@ -47,7 +48,8 @@ object Floating {
         a.startActivity(
             Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${BuildConfig.APPLICATION_ID}"))
         )
-    }.onFailure { toast("Allow it in the phone's app settings") }
+    }
+        .onFailure { toast(str(R.string.float_ask)) }
 
     private fun dp(v: Int) = (v * app.resources.displayMetrics.density + .5f).toInt()
 
@@ -103,7 +105,7 @@ object Floating {
                 gravity = Gravity.BOTTOM
             }
         pause =
-            icon(R.drawable.ic_pause, "Pause") {
+            icon(R.drawable.ic_pause, str(R.string.pause)) {
                 Recorder.pause(!Recorder.paused)
                 update()
             }
@@ -113,7 +115,7 @@ object Floating {
                 gravity = Gravity.CENTER_VERTICAL
                 addView(title, LinearLayout.LayoutParams(0, -2, 1f))
                 addView(
-                    icon(R.drawable.ic_flag, "Mark") {
+                    icon(R.drawable.ic_flag, str(R.string.mark)) {
                         Recorder.mark()
                         update()
                     },
@@ -121,14 +123,14 @@ object Floating {
                 )
                 addView(pause, s)
                 addView(
-                    icon(R.drawable.ic_stop, "Stop recording", 0xFFFF6961.toInt()) {
+                    icon(R.drawable.ic_stop, str(R.string.stop_recording), 0xFFFF6961.toInt()) {
                         Recorder.stop()
-                        toast("Recording saved")
+                        toast(str(R.string.recording_saved))
                         hide()
                     },
                     s,
                 )
-                addView(icon(R.drawable.ic_close, "Hide window") { hide() }, s)
+                addView(icon(R.drawable.ic_close, str(R.string.float_hide)) { hide() }, s)
             }
         )
         b.addView(text, LinearLayout.LayoutParams(-1, -2))
@@ -179,11 +181,11 @@ object Floating {
         title.setOnTouchListener(drag)
         text.setOnTouchListener(drag)
         runCatching {
-                wm.addView(b, at)
-                box = b
-                update()
-            }
-            .onFailure { toast("The phone did not allow the window") }
+            wm.addView(b, at)
+            box = b
+            update()
+        }
+            .onFailure { toast(str(R.string.float_refused)) }
     }
 
     fun hide() {
@@ -200,15 +202,18 @@ object Floating {
         }
         title.text =
             Recorder.problem.ifEmpty {
-                (if (Recorder.paused) "Paused" else length(Recorder.took)) +
-                    "  ·  ${plural(Recorder.count, "line")}" +
-                    if (Recorder.errors > 0) "  ·  ${plural(Recorder.errors, "error")}" else ""
+                listOfNotNull(
+                        if (Recorder.paused) str(R.string.paused) else length(Recorder.took),
+                        many(R.plurals.lines, Recorder.count),
+                        if (Recorder.errors > 0) many(R.plurals.errors, Recorder.errors) else null,
+                    )
+                    .joinToString("  ·  ")
             }
         pause.setImageResource(if (Recorder.paused) R.drawable.ic_play else R.drawable.ic_pause)
         if (text.visibility != View.VISIBLE) return
         val l = Recorder.recent().takeLast(9)
         text.text =
-            if (l.isEmpty()) Recorder.problem.ifEmpty { "Waiting for ${Recorder.plan.label}…" }
+            if (l.isEmpty()) Recorder.problem.ifEmpty { str(R.string.float_waiting, Recorder.plan.label) }
             else
                 android.text.SpannableStringBuilder().apply {
                     l.forEachIndexed { i, x ->

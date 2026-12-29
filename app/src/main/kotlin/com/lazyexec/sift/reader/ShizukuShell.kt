@@ -6,7 +6,9 @@ import android.content.ServiceConnection
 import android.os.IBinder
 import android.os.ParcelFileDescriptor
 import com.lazyexec.sift.BuildConfig
+import com.lazyexec.sift.R
 import com.lazyexec.sift.app
+import com.lazyexec.sift.core.str
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.CountDownLatch
@@ -46,7 +48,7 @@ object ShizukuShell {
         shell = null
         Shizuku.bindUserService(args, c)
         ready.await(15, TimeUnit.SECONDS)
-        return shell ?: throw IOException("Shizuku did not answer")
+        return shell ?: throw IOException(str(R.string.access_shizuku_silent))
     }
 }
 

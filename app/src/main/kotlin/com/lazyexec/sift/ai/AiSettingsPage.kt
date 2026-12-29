@@ -5,7 +5,10 @@ import android.view.View
 import android.widget.LinearLayout
 import com.lazyexec.sift.MainActivity
 import com.lazyexec.sift.R
-import com.lazyexec.sift.core.plural
+import com.lazyexec.sift.core.many
+import com.lazyexec.sift.core.num
+import com.lazyexec.sift.core.percent
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.toast
 import com.lazyexec.sift.ui.Bars
 import com.lazyexec.sift.ui.Page
@@ -26,8 +29,8 @@ fun usage(a: MainActivity, g: LinearLayout, full: Boolean, click: (() -> Unit)? 
             }
             addView(
                 ui.line().apply {
-                    addView(ui.label("%,d tokens today".format(now.tokens), 15, ui.text, true), ui.lp(0, -2, 1f))
-                    addView(ui.label(plural(now.asks, "question"), 13, ui.dim))
+                    addView(ui.label(many(R.plurals.usage_today, now.tokens), 15, ui.text, true), ui.lp(0, -2, 1f))
+                    addView(ui.label(many(R.plurals.usage_questions, now.asks), 13, ui.dim))
                 }
             )
             if (limit > 0) {
@@ -46,22 +49,25 @@ fun usage(a: MainActivity, g: LinearLayout, full: Boolean, click: (() -> Unit)? 
                 )
             }
             val sub =
-                if (limit > 0) "%d%% of your limit of %,d a day".format(now.tokens * 100L / limit, limit)
-                else "No daily limit"
+                if (limit > 0) str(R.string.usage_part, percent((now.tokens * 100L / limit).toInt()), num(limit))
+                else str(R.string.usage_no_limit)
             addView(ui.label("$sub · ${Ai.provider.label}", 12, ui.dim).apply { setPadding(0, ui.dp(7), 0, 0) })
             if (full) {
                 val c = java.util.Calendar.getInstance().apply { add(java.util.Calendar.DAY_OF_YEAR, -13) }
                 val names =
                     days.indices.map { i ->
-                        val s = "${c.get(java.util.Calendar.DAY_OF_MONTH)}"
+                        val s = num(c.get(java.util.Calendar.DAY_OF_MONTH))
                         c.add(java.util.Calendar.DAY_OF_YEAR, 1)
                         if (i % 2 == 1) s else ""
                     }
                 addView(Bars(ui, days.map { it.tokens }, names, ui.accent), ui.lp(-1, 92, 0f, 0, 12))
                 addView(
                     ui.label(
-                            "Last 14 days: %,d tokens, %s"
-                                .format(days.sumOf { it.tokens }, plural(days.sumOf { it.asks }, "question")),
+                            str(
+                                R.string.usage_days,
+                                many(R.plurals.tokens, days.sumOf { it.tokens }),
+                                many(R.plurals.usage_questions, days.sumOf { it.asks }),
+                            ),
                             12,
                             ui.dim,
                         )
@@ -77,7 +83,7 @@ class AiSettingsPage(a: MainActivity) : Page(a) {
     private lateinit var body: LinearLayout
 
     override fun build() =
-        scroll("AI", "Your own key, sent only to the provider you pick.") {
+        scroll(str(R.string.ai_title), str(R.string.ai_about)) {
             body = ui.column()
             it.addView(body)
         }
@@ -91,12 +97,12 @@ class AiSettingsPage(a: MainActivity) : Page(a) {
         body.removeAllViews()
         val p = Ai.provider
         val g = ui.group(body)
-        ui.row(g, "Provider", null, ui.icon(R.drawable.ic_ai, ui.accent), ui.go(p.label)) {
+        ui.row(g, str(R.string.ai_provider), null, ui.icon(R.drawable.ic_ai, ui.accent), ui.go(p.label)) {
             ui.pick(
-                "Provider",
+                str(R.string.ai_provider),
                 Provider.entries.map { it.label },
                 p.ordinal,
-                listOf("Anthropic", "", "Google", "Ollama, LM Studio, OpenRouter and others"),
+                listOf(str(R.string.ai_anthropic), "", str(R.string.ai_google), str(R.string.ai_custom_about)),
             ) {
                 Ai.provider = Provider.entries[it]
                 fill()
@@ -105,18 +111,18 @@ class AiSettingsPage(a: MainActivity) : Page(a) {
         if (p == Provider.CUSTOM)
             ui.row(
                 g,
-                "Server address",
-                Ai.customUrl.ifEmpty { "For example http://192.168.1.5:11434/v1" },
+                str(R.string.ai_address),
+                Ai.customUrl.ifEmpty { str(R.string.example, "http://192.168.1.5:11434/v1") },
                 ui.icon(R.drawable.ic_sources, ui.accent),
                 ui.go(),
             ) {
                 ui.prompt(
-                    "Server address",
+                    str(R.string.ai_address),
                     "https://…/v1",
                     Ai.customUrl,
                     InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI,
                 ) { u ->
-                    if (u.isNotEmpty() && !u.startsWith("http")) toast("Start with http:// or https://")
+                    if (u.isNotEmpty() && !u.startsWith("http")) toast(str(R.string.ai_address_bad))
                     else {
                         Ai.customUrl = u
                         fill()
@@ -125,56 +131,67 @@ class AiSettingsPage(a: MainActivity) : Page(a) {
             }
         ui.row(
             g,
-            "API key",
-            if (Keys.has(p)) "Saved, encrypted on this phone" else if (p == Provider.CUSTOM) "Optional" else "Not set",
+            str(R.string.ai_key),
+            if (Keys.has(p)) str(R.string.ai_key_saved)
+            else if (p == Provider.CUSTOM) str(R.string.optional) else str(R.string.not_set),
             ui.icon(R.drawable.ic_root, ui.accent),
             ui.go(),
         ) {
             ui.prompt(
-                "${p.label} API key",
-                if (Keys.has(p)) "Enter a new key, or save empty to remove" else p.keyHint,
+                str(R.string.ai_key_of, p.label),
+                if (Keys.has(p)) str(R.string.ai_key_new) else p.keyHint,
                 "",
                 InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD,
-                "Stored encrypted. It is never put in backups or exports.",
+                str(R.string.ai_key_about),
             ) { k ->
                 work({ Keys.set(p, k) }) { fill() }
             }
         }
-        ui.row(g, "Model", Ai.model(p).ifEmpty { "Choose one" }, ui.icon(R.drawable.ic_chip, ui.accent), ui.go()) { v ->
-            v.setSub("Getting the list from ${p.label}…")
+        ui.row(
+            g,
+            str(R.string.ai_model),
+            Ai.model(p).ifEmpty { str(R.string.ai_model_choose) },
+            ui.icon(R.drawable.ic_chip, ui.accent),
+            ui.go(),
+        ) { v ->
+            v.setSub(str(R.string.ai_model_getting, p.label))
             work({ runCatching { Ai.models(p) } }) { r ->
-                v.setSub(Ai.model(p).ifEmpty { "Choose one" })
-                r.onFailure { toast(it.message ?: "Could not get the list") }
+                v.setSub(Ai.model(p).ifEmpty { str(R.string.ai_model_choose) })
+                r.onFailure { toast(it.message ?: str(R.string.ai_model_failed)) }
                 val l = r.getOrNull().orEmpty()
                 if (l.isEmpty())
-                    ui.prompt("Model", "Model name", Ai.model(p)) {
+                    ui.prompt(str(R.string.ai_model), str(R.string.ai_model_name), Ai.model(p)) {
                         Ai.setModel(p, it)
                         fill()
                     }
                 else
-                    ui.pick("Model", l, l.indexOf(Ai.model(p))) {
+                    ui.pick(str(R.string.ai_model), l, l.indexOf(Ai.model(p))) {
                         Ai.setModel(p, l[it])
                         fill()
                     }
             }
         }
-        val s = ui.group(body, "Usage")
+        val s = ui.group(body, str(R.string.usage))
         usage(a, s, true)
         ui.row(
             s,
-            "Daily limit",
-            "Sift stops asking when it is reached",
-            end = ui.go(if (Ai.dailyLimit == 0) "None" else "%,d".format(Ai.dailyLimit)),
+            str(R.string.usage_limit),
+            str(R.string.usage_limit_about),
+            end = ui.go(if (Ai.dailyLimit == 0) str(R.string.none) else num(Ai.dailyLimit)),
         ) {
             val v = listOf(50_000, 200_000, 1_000_000, 0)
-            ui.pick("Tokens a day", v.map { if (it == 0) "No limit" else "%,d".format(it) }, v.indexOf(Ai.dailyLimit)) {
+            ui.pick(
+                str(R.string.usage_limit_title),
+                v.map { if (it == 0) str(R.string.usage_limit_none) else num(it) },
+                v.indexOf(Ai.dailyLimit),
+            ) {
                 Ai.dailyLimit = v[it]
                 fill()
             }
         }
         body.addView(
             ui.label(
-                    "Nothing is sent until you ask. Emails, addresses, keys, IDs and phone numbers are hidden first, but no filter catches everything, so look at the preview when it matters. Your provider's own page shows what it really costs.",
+                    str(R.string.ai_privacy),
                     13,
                     ui.dim,
                 )

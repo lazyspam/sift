@@ -7,6 +7,9 @@ import com.lazyexec.sift.R
 import com.lazyexec.sift.core.Clock
 import com.lazyexec.sift.core.Names
 import com.lazyexec.sift.core.Prefs
+import com.lazyexec.sift.core.many
+import com.lazyexec.sift.core.num
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.record.Plan
 import com.lazyexec.sift.record.recordSheet
 import com.lazyexec.sift.toast
@@ -25,11 +28,11 @@ class AppCrashesPage(a: MainActivity, private val pkg: String) : Page(a) {
             Names.label(pkg),
             actions =
                 listOf(
-                    ui.button(R.drawable.ic_trash, "Delete these") {
+                    ui.button(R.drawable.ic_trash, str(R.string.app_crashes_delete)) {
                         ui.confirm(
-                            "Delete all crashes of this app?",
-                            "Their reports are deleted from this phone.",
-                            "Delete",
+                            str(R.string.app_crashes_delete_ask),
+                            str(R.string.crashes_delete_about),
+                            str(R.string.delete),
                         ) {
                             Crashes.onChange = null
                             Crashes.remove(mine().map { it.id }.toSet())
@@ -58,7 +61,7 @@ class AppCrashesPage(a: MainActivity, private val pkg: String) : Page(a) {
         body.removeAllViews()
         val all = mine()
         if (all.isEmpty()) {
-            body.addView(ui.nothing(R.drawable.ic_ok, "No crashes left here."))
+            body.addView(ui.nothing(R.drawable.ic_ok, str(R.string.app_crashes_none)))
             return
         }
         val (starts, names, per) = lastWeek(all)
@@ -66,9 +69,13 @@ class AppCrashesPage(a: MainActivity, private val pkg: String) : Page(a) {
         val card = ui.group(body)
         ui.row(
             card,
-            if (all.size == 1) "1 crash" else "${all.size} crashes",
-            "Last one ${Clock.near(all[0].time).replaceFirstChar { it.lowercase() }}\n" +
-                (info?.let { "Version ${it.versionName}" } ?: "Not installed"),
+            many(R.plurals.crashes, all.size),
+            Clock.near(
+                all[0].time,
+                R.string.crash_last_today,
+                R.string.crash_last_yesterday,
+                R.string.crash_last_date,
+            ) + "\n" + (info?.let { str(R.string.version, "${it.versionName}") } ?: str(R.string.not_installed)),
             appIcon(a, pkg),
         )
         if (all[0].time >= starts[0]) card.addView(Bars(ui, per, names, ui.red), ui.lp(-1, 84, 0f, 16, 2, 16, 12))
@@ -78,22 +85,22 @@ class AppCrashesPage(a: MainActivity, private val pkg: String) : Page(a) {
         body.addView(
             ui.line(14, 10, 14, 0).apply {
                 fun act(res: Int, name: String, on: Boolean = false, f: () -> Unit) = tile(ui, this, res, name, on, f)
-                if (open != null) act(R.drawable.ic_launch, "Open") { a.startActivity(open) }
+                if (open != null) act(R.drawable.ic_launch, str(R.string.open)) { a.startActivity(open) }
                 if (info != null)
-                    act(R.drawable.ic_record, "Record") {
+                    act(R.drawable.ic_record, str(R.string.record)) {
                         recordSheet(a, Plan(listOf(pkg), stopOnCrash = true, launch = true))
                     }
-                act(R.drawable.ic_mute, if (muted) "Ignored" else "Ignore", muted) {
+                act(R.drawable.ic_mute, if (muted) str(R.string.ignored) else str(R.string.ignore), muted) {
                     Prefs.muted = if (muted) Prefs.muted - pkg else Prefs.muted + pkg
-                    toast(if (muted) "Watching this app again" else "New crashes of this app are ignored")
+                    toast(if (muted) str(R.string.app_crashes_watch) else str(R.string.app_crashes_ignored))
                     fill()
                 }
-                if (info != null) act(R.drawable.ic_app, "App info") { appInfo(a, pkg) }
+                if (info != null) act(R.drawable.ic_app, str(R.string.app_info)) { appInfo(a, pkg) }
             }
         )
 
         // The same problem again and again is one row; a tap shows every time it happened.
-        val g = ui.group(body, "What went wrong")
+        val g = ui.group(body, str(R.string.app_crashes_what))
         all.groupBy { "${it.type}|${it.problem.key}" }
             .entries
             .take(100)
@@ -104,7 +111,7 @@ class AppCrashesPage(a: MainActivity, private val pkg: String) : Page(a) {
                     if (l.size == 1) ui.go()
                     else
                         ui.line().apply {
-                            addView(countBadge(ui, l.size, "×${l.size}"))
+                            addView(countBadge(ui, l.size, str(R.string.times_short, num(l.size))))
                             addView(
                                 ui.icon(R.drawable.ic_go, ui.dim, 16).apply { rotation = if (on) -90f else 90f },
                                 ui.lp(16, 16, 0f, 6),

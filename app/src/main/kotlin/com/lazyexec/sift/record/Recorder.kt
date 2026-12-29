@@ -2,11 +2,16 @@ package com.lazyexec.sift.record
 
 import android.os.SystemClock
 import com.lazyexec.sift.MainActivity
+import com.lazyexec.sift.R
 import com.lazyexec.sift.app
 import com.lazyexec.sift.core.Clock
 import com.lazyexec.sift.core.Names
 import com.lazyexec.sift.core.Prefs
 import com.lazyexec.sift.core.export
+import com.lazyexec.sift.core.fileSize
+import com.lazyexec.sift.core.many
+import com.lazyexec.sift.core.num
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.crash.Notify
 import com.lazyexec.sift.crash.WatchService
 import com.lazyexec.sift.logs.Buffers
@@ -17,6 +22,7 @@ import com.lazyexec.sift.main
 import com.lazyexec.sift.reader.Access
 import com.lazyexec.sift.reader.Frames
 import com.lazyexec.sift.reader.Launcher
+import com.lazyexec.sift.reader.trouble
 import com.lazyexec.sift.toast
 import java.io.BufferedWriter
 import java.io.File
@@ -220,7 +226,7 @@ object Recorder {
                 )
         }
         if (out.isEmpty() && why.isNotEmpty())
-            throw java.io.IOException(if (why == "logd-denied") "Android did not allow reading the log" else why)
+            throw java.io.IOException(if (why == "logd-denied") str(R.string.past_denied) else trouble(why))
         return out.sortedBy { it.time }
     }
 
@@ -259,7 +265,7 @@ object Recorder {
         main.removeCallbacksAndMessages(LIMIT)
         if (plan.minutes > 0)
             main.postAtTime(
-                { if (!paused) finish("Recorded ${plan.minutes} min") },
+                { if (!paused) finish(many(R.plurals.finish_minutes, plan.minutes)) },
                 LIMIT,
                 SystemClock.uptimeMillis() + maxOf(0, plan.minutes * 60_000L - took),
             )
@@ -305,7 +311,7 @@ object Recorder {
                 android.os.Process.myTid(),
                 android.os.Process.myUid(),
                 MARK,
-                note.replace('\n', ' ').ifEmpty { "Mark $marks" },
+                note.replace('\n', ' ').ifEmpty { str(R.string.mark_number, num(marks)) },
             )
         runCatching {
             write(w, l)
@@ -331,11 +337,11 @@ object Recorder {
 
     private fun finish(why: String) {
         val f = stop() ?: return
-        toast("$why. Recording saved.")
+        toast(str(R.string.finish_saved, why))
         Notify.recorded(f, why)
     }
 
-    fun save(lines: List<LogLine>, name: String = "Saved lines"): File {
+    fun save(lines: List<LogLine>, name: String = str(R.string.saved_lines)): File {
         val f = File(dir, "$name ${Clock.file(System.currentTimeMillis())}.log")
         f.bufferedWriter().use { w ->
             lines.forEach {
@@ -369,6 +375,7 @@ object Recorder {
 
     private fun open() {
         val mine = ++generation
+        denied = false
         val args =
             arrayListOf(
                 "stream",
@@ -385,7 +392,8 @@ object Recorder {
         val access = Prefs.access
         Thread(
                 {
-                    var why = "The collector stopped"
+                    var why = str(R.string.collector_stopped)
+                    var refused = false
                     try {
                         val r = Launcher.open(access, args)
                         synchronized(this) { if (mine == generation) running = r else r.close() }
@@ -398,20 +406,23 @@ object Recorder {
                                         if (s == "ready") {
                                             problem = ""
                                             changed()
-                                        } else if (s == "logd-denied") why = DENIED
-                                        else if (s != "kernel-denied") why = s
+                                        } else if (s == "logd-denied") {
+                                            refused = true
+                                            why = str(R.string.record_denied)
+                                        } else if (s != "kernel-denied") why = trouble(s)
                                     },
                                 )
                         }
                     } catch (e: Exception) {
-                        why = e.message ?: "The collector stopped"
+                        why = e.message ?: str(R.string.collector_stopped)
                     }
                     synchronized(this) {
                         if (mine != generation || file == null) return@Thread
                         running = null
                         problem = why
+                        denied = refused
                         changed()
-                        if (why == DENIED) {
+                        if (refused) {
                             main.postDelayed({ if (MainActivity.visible) nudge() }, 61_000)
                             return@Thread
                         } // asking from the background only gets another no
@@ -429,13 +440,14 @@ object Recorder {
     /** Sift is on screen: now Android may say yes. Nothing is lost, the phone still has the lines in between. */
     @Synchronized
     fun nudge() {
-        if (file != null && !paused && problem == DENIED) {
+        if (file != null && !paused && denied) {
             problem = ""
             open()
         }
     }
 
-    private const val DENIED = "Android stopped the log. Open Sift to go on."
+    /** Android refused the log: only a visible Sift may ask again. */
+    private var denied = false
 
     private fun write(w: BufferedWriter, l: LogLine) {
         val s = l.export()
@@ -462,13 +474,17 @@ object Recorder {
                 if (crash) {
                     crashes++
                     if (plan.stopOnCrash)
-                        main.postAtTime({ finish("${plan.label} crashed") }, LIMIT, SystemClock.uptimeMillis() + 2500)
+                        main.postAtTime(
+                            { finish(str(R.string.finish_crashed, plan.label)) },
+                            LIMIT,
+                            SystemClock.uptimeMillis() + 2500,
+                        )
                 }
             }
             w.flush()
-            if (bytes > MAX_BYTES) main.post { finish("200 MB is full") }
+            if (bytes > MAX_BYTES) main.post { finish(str(R.string.finish_full, fileSize(MAX_BYTES))) }
         } catch (e: java.io.IOException) {
-            main.post { finish("Recording stopped: ${e.message}") }
+            main.post { finish(str(R.string.finish_failed, "${e.message}")) }
         }
         changed()
     }

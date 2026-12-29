@@ -16,7 +16,9 @@ import com.lazyexec.sift.R
 import com.lazyexec.sift.core.Clock
 import com.lazyexec.sift.core.Export
 import com.lazyexec.sift.core.Names
-import com.lazyexec.sift.core.plural
+import com.lazyexec.sift.core.many
+import com.lazyexec.sift.core.num
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.logs.LogLine
 import com.lazyexec.sift.logs.lineSheet
 import com.lazyexec.sift.main
@@ -44,8 +46,8 @@ private constructor(
     constructor(
         a: MainActivity,
         lines: List<LogLine>,
-        question: String = "What do these logs mean? Is anything wrong?",
-        about: String = "Logs",
+        question: String = str(R.string.ai_first),
+        about: String = str(R.string.tab_logs),
     ) : this(a, lines, question, about, null)
 
     constructor(a: MainActivity, old: Answer) : this(a, emptyList(), "", old.about, old)
@@ -89,8 +91,8 @@ private constructor(
                 override fun run() {
                     val s = (android.os.SystemClock.uptimeMillis() - since) / 1000
                     label.text =
-                        if (s < 2) "Reading ${plural(log!!.count { it == '\n' }, "line")}…"
-                        else if (s < 6) "Thinking…" else "Thinking… $s s"
+                        if (s < 2) many(R.plurals.ai_reading, log!!.count { it == '\n' })
+                        else if (s < 6) str(R.string.ai_thinking) else str(R.string.ai_thinking_for, num(s))
                     main.postDelayed(this, 1000)
                 }
             }
@@ -131,12 +133,13 @@ private constructor(
         info =
             ui.row(
                 ui.group(talk),
-                if (old == null) "What will be sent" else "What was sent",
-                if (old == null) "Preparing…" else "${log!!.count { it == '\n' }} lines, personal details hidden",
+                if (old == null) str(R.string.ai_will_send) else str(R.string.ai_was_sent),
+                if (old == null) str(R.string.ai_preparing)
+                else many(R.plurals.ai_sent_lines, log!!.count { it == '\n' }),
                 ui.icon(R.drawable.ic_logs, ui.accent),
                 ui.go(),
             ) {
-                log?.let { a.push(TextPage(a, "What the AI reads", "Personal details are replaced with <…>", it)) }
+                log?.let { a.push(TextPage(a, str(R.string.ai_reads), str(R.string.ai_reads_about), it)) }
             }
         page =
             ScrollView(a).apply {
@@ -161,13 +164,13 @@ private constructor(
                 talk.addView(Head(old!!.by).view)
                 answer().text = text.draw(t, false)
                 evidence(t)
-                footer(t, if (i == turns.size - 1) "%,d tokens in all".format(tokens) else "", i == turns.size - 1)
+                footer(t, if (i == turns.size - 1) many(R.plurals.ai_tokens_all, tokens) else "", i == turns.size - 1)
             }
         }
 
         field =
             ui.input(
-                    if (old == null) "Ask about these lines" else "Ask more",
+                    if (old == null) str(R.string.ai_ask_these) else str(R.string.ai_ask_more),
                     "",
                     InputType.TYPE_CLASS_TEXT or
                         InputType.TYPE_TEXT_FLAG_MULTI_LINE or
@@ -183,16 +186,16 @@ private constructor(
                     onText { sendState() }
                 }
         send =
-            ui.button(R.drawable.ic_send, "Ask") { v ->
+            ui.button(R.drawable.ic_send, str(R.string.ask)) { v ->
                     if (busy) {
                         v.tick()
                         stopped = true
-                        v.contentDescription = "Stopping"
+                        v.contentDescription = str(R.string.ai_stopping)
                     } else if (field.text.isNotBlank()) ask(field.text.toString().trim())
                 }
                 .apply { setPadding(ui.dp(9), ui.dp(9), ui.dp(9), ui.dp(9)) }
         down =
-            ui.button(R.drawable.ic_down, "Go to the end", ui.accent, true) {
+            ui.button(R.drawable.ic_down, str(R.string.ai_to_end), ui.accent, true) {
                     follow = null
                     page.smoothScrollTo(0, talk.height)
                 }
@@ -204,7 +207,13 @@ private constructor(
         return ui.column()
             .apply {
                 setBackgroundColor(ui.bg)
-                addView(header("Ask AI", about, actions = listOf(ui.button(R.drawable.ic_more, "More") { menu() })))
+                addView(
+                    header(
+                        str(R.string.ask_ai),
+                        about,
+                        actions = listOf(ui.button(R.drawable.ic_more, str(R.string.more)) { menu() }),
+                    )
+                )
                 addView(
                     FrameLayout(a).apply {
                         addView(page, FrameLayout.LayoutParams(-1, -1))
@@ -236,8 +245,8 @@ private constructor(
                         refs = d.refs
                         sendState()
                         info.setSub(
-                            "%,d of %,d lines, about %,d tokens".format(d.shown, d.total, d.tokens) +
-                                if (d.hidden > 0) "\n${plural(d.hidden, "personal detail")} hidden" else ""
+                            many(R.plurals.ai_info, d.total, num(d.shown), num(d.tokens)) +
+                                if (d.hidden > 0) "\n" + many(R.plurals.ai_hidden, d.hidden) else ""
                         )
                     }
             }
@@ -254,14 +263,13 @@ private constructor(
             ui.lp(56, 56).apply { gravity = Gravity.CENTER_HORIZONTAL },
         )
         g.addView(
-            ui.label("What do you want to know?", 18, ui.text, true).apply {
+            ui.label(str(R.string.ai_what), 18, ui.text, true).apply {
                 gravity = Gravity.CENTER
                 setPadding(0, ui.dp(14), 0, ui.dp(16))
             },
             LinearLayout.LayoutParams(-1, -2),
         )
-        (listOf(first) +
-                listOf("What went wrong, and why?", "Which app causes the most trouble?", "Is any of this dangerous?"))
+        (listOf(first) + listOf(str(R.string.ai_q_wrong), str(R.string.ai_q_trouble), str(R.string.ai_q_danger)))
             .distinct()
             .take(4)
             .forEachIndexed { i, s ->
@@ -291,7 +299,7 @@ private constructor(
         val turned = (send.tag as? Pair<*, *>)?.first != busy
         send.tag = busy to on
         send.setImageResource(if (busy) R.drawable.ic_stop else R.drawable.ic_send)
-        send.contentDescription = if (busy) "Stop" else "Ask"
+        send.contentDescription = if (busy) str(R.string.stop) else str(R.string.ask)
         send.imageTintList =
             android.content.res.ColorStateList.valueOf(
                 if (!on) ui.dim else if (ui.dark) 0xFF000000.toInt() else 0xFFFFFFFF.toInt()
@@ -354,14 +362,14 @@ private constructor(
     }
 
     private fun menu() {
-        val items = arrayListOf<Pair<String, () -> Unit>>("AI settings" to { a.push(AiSettingsPage(a)) })
+        val items = arrayListOf<Pair<String, () -> Unit>>(str(R.string.ai_settings) to { a.push(AiSettingsPage(a)) })
         if (turns.size > 1) {
-            items.add(0, "Copy everything" to { ui.copy(plain()) })
-            items.add(1, "Share" to { Export.shareText(a, "sift-answer.txt", plain()) })
+            items.add(0, str(R.string.ai_copy_all) to { ui.copy(plain()) })
+            items.add(1, str(R.string.share) to { Export.shareText(a, "sift-answer.txt", plain()) })
             items +=
-                "Delete this talk" to
+                str(R.string.ai_delete) to
                     {
-                        ui.confirm("Delete this talk?", "It can not be brought back.", "Delete") {
+                        ui.confirm(str(R.string.ai_delete_ask), str(R.string.delete_final), str(R.string.delete)) {
                             Answers.remove(id)
                             a.pop()
                         }
@@ -381,7 +389,7 @@ private constructor(
                 background = ui.ripple(ui.round(ui.tint(ui.accent, if (ui.dark) 0x38 else 0x1F), 0).corners(r, r, s, r))
                 setPadding(ui.dp(16), ui.dp(10), ui.dp(16), ui.dp(10))
                 setOnLongClickListener {
-                    ui.pick("Your question", listOf("Change and ask again", "Copy")) {
+                    ui.pick(str(R.string.ai_your_question), listOf(str(R.string.ai_change), str(R.string.copy))) {
                         if (it == 0) {
                             field.setText(q)
                             field.setSelection(q.length)
@@ -414,7 +422,7 @@ private constructor(
             ui.line(16, 0, 16, 0).apply {
                 minimumHeight = ui.dp(44)
                 background = ui.ripple()
-                addView(ui.label("Based on ${plural(found.size, "line")}", 13, ui.dim), ui.lp(0, -2, 1f))
+                addView(ui.label(many(R.plurals.ai_based_on, found.size), 13, ui.dim), ui.lp(0, -2, 1f))
                 addView(arrow)
                 setOnClickListener {
                     val open = rows.visibility == View.GONE
@@ -457,7 +465,7 @@ private constructor(
                             it.setPadding(ui.dp(11), ui.dp(11), ui.dp(11), ui.dp(11))
                             addView(it, ui.lp(42, 42))
                         }
-                small(R.drawable.ic_copy, "Copy answer") { v ->
+                small(R.drawable.ic_copy, str(R.string.ai_copy_answer)) { v ->
                     ui.copy(t.replace("**", ""))
                     v.tick()
                     // A tick instead of the icon says it worked, right where the finger is.
@@ -466,7 +474,7 @@ private constructor(
                 }
                 if (newest)
                     retry =
-                        small(R.drawable.ic_retry, "Answer again") { v ->
+                        small(R.drawable.ic_retry, str(R.string.ai_again)) { v ->
                             if (!busy && turns.size > 1) {
                                 v.animate().rotation(360f).setDuration(350).start()
                                 val q = turns[turns.size - 2]
@@ -482,7 +490,7 @@ private constructor(
     private fun suggest() {
         chips.removeAllViews()
         val l =
-            listOf("What should I do now?", "Explain it simpler", "How sure are you?", "Which app is it?")
+            listOf(str(R.string.ai_q_now), str(R.string.ai_q_simpler), str(R.string.ai_q_sure), str(R.string.ai_q_app))
                 .filter { it !in turns }
                 .take(3)
         if (l.isNotEmpty())
@@ -503,7 +511,7 @@ private constructor(
         busy = true
         stopped = false
         send.tick()
-        info.findViewWithTag<TextView>("title").text = "What was sent"
+        info.findViewWithTag<TextView>("title").text = str(R.string.ai_was_sent)
         start?.let(talk::removeView)
         start = null
         failed?.let { talk.removeViews(last, talk.childCount - last) }
@@ -525,7 +533,7 @@ private constructor(
         talk.addView(wait, ui.lp(-1, -2, 0f, 0, 10))
         a.hideKeyboard()
         field.setText("")
-        field.hint = "Ask more"
+        field.hint = str(R.string.ai_ask_more)
         chips.removeAllViews()
         sendState()
         follow = asked
@@ -582,8 +590,9 @@ private constructor(
                             } else
                                 failed =
                                     failure(
-                                        if (e is java.net.UnknownHostException) "There is no internet connection."
-                                        else e?.message ?: "Something went wrong.",
+                                        if (e is java.net.UnknownHostException) str(R.string.no_internet)
+                                        else if (e is java.net.SocketTimeoutException) str(R.string.ai_slow)
+                                        else e?.message ?: str(R.string.went_wrong),
                                         q,
                                     )
                             return@post
@@ -593,7 +602,12 @@ private constructor(
                         val used = r.getOrDefault(0)
                         tokens += used
                         evidence(got.toString())
-                        footer(got.toString(), if (r.isSuccess) "%,d tokens".format(used) else "Stopped", true).appear()
+                        footer(
+                                got.toString(),
+                                if (r.isSuccess) many(R.plurals.tokens, used) else str(R.string.ai_stopped),
+                                true,
+                            )
+                            .appear()
                         suggest()
                         talk.tick()
                         val x = Answer(id, about, sent, turns.toList(), tokens, by)
@@ -609,7 +623,7 @@ private constructor(
         ui.column(16, 13, 16, 8)
             .apply {
                 background = ui.round(ui.tint(ui.red, if (ui.dark) 0x26 else 0x14), 18)
-                addView(ui.label("No answer", 15, ui.red, true))
+                addView(ui.label(str(R.string.ai_no_answer), 15, ui.red, true))
                 addView(
                     ui.label(why, 13).apply {
                         setPadding(0, ui.dp(3), 0, ui.dp(4))
@@ -627,8 +641,8 @@ private constructor(
                                     setOnClickListener { f() }
                                 }
                             )
-                        act("Try again") { ask(q) }
-                        act("AI settings") { a.push(AiSettingsPage(a)) }
+                        act(str(R.string.try_again)) { ask(q) }
+                        act(str(R.string.ai_settings)) { a.push(AiSettingsPage(a)) }
                     }
                 )
             }
@@ -639,7 +653,7 @@ private constructor(
 
     private fun showLine(n: Int) {
         refs[n]?.let { lineSheet(a, it, false, null) }
-            ?: ui.sheet("Line $n") { p, _ ->
+            ?: ui.sheet(str(R.string.ai_line, "$n")) { p, _ ->
                 p.addView(
                     ui.label(line(n) ?: "", 13).apply {
                         typeface = Typeface.MONOSPACE

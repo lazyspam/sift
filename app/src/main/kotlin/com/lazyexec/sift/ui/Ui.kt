@@ -31,6 +31,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.lazyexec.sift.R
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.prefs
 import com.lazyexec.sift.toast
 
@@ -287,7 +288,7 @@ class Ui(val a: Activity) {
     }
 
     private fun View.stateDescriptionCompat(on: Boolean) {
-        if (Build.VERSION.SDK_INT >= 30) stateDescription = if (on) "On" else "Off"
+        if (Build.VERSION.SDK_INT >= 30) stateDescription = if (on) str(R.string.on) else str(R.string.off)
     }
 
     fun pref(parent: ViewGroup, title: String, sub: String?, key: String, default: Boolean, then: () -> Unit = {}) =
@@ -383,7 +384,7 @@ class Ui(val a: Activity) {
             p.addView(label(about, 15, dim).apply { setPadding(dp(28), dp(4), dp(28), dp(16)) })
             p.addView(
                 line(16, 0, 16, 0).apply {
-                    addView(pill("Cancel", false) { d.dismiss() }, lp(0, 48, 1f, 0, 0, 5))
+                    addView(pill(str(R.string.cancel), false) { d.dismiss() }, lp(0, 48, 1f, 0, 0, 5))
                     addView(
                         pill(yes) {
                             d.dismiss()
@@ -409,9 +410,9 @@ class Ui(val a: Activity) {
             p.addView(e, lp(-1, -2, 0f, 16, 6, 16, 14))
             p.addView(
                 line(16, 0, 16, 0).apply {
-                    addView(pill("Cancel", false) { d.dismiss() }, lp(0, 48, 1f, 0, 0, 5))
+                    addView(pill(str(R.string.cancel), false) { d.dismiss() }, lp(0, 48, 1f, 0, 0, 5))
                     addView(
-                        pill("Save") {
+                        pill(str(R.string.save)) {
                             d.dismiss()
                             done(e.text.toString().trim())
                         },
@@ -453,11 +454,11 @@ class Ui(val a: Activity) {
     fun copy(s: String) {
         // The clipboard goes through a 1 MB pipe: a bigger text would crash the app.
         if (s.length > 200_000) {
-            toast("Too long to copy. Share or save it instead.")
+            toast(str(R.string.copy_too_long))
             return
         }
         a.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("log", s))
-        if (Build.VERSION.SDK_INT < 33) toast("Copied")
+        if (Build.VERSION.SDK_INT < 33) toast(str(R.string.copied))
     }
 
     companion object {
@@ -472,7 +473,16 @@ class Ui(val a: Activity) {
                     0xFF0B7C86 to 0xFF4FD0DA,
                 )
                 .map { it.first.toInt() to it.second.toInt() }
-        val ACCENT_NAMES = listOf("Black and white", "Blue", "Green", "Orange", "Pink", "Purple", "Teal")
+        val ACCENT_NAMES =
+            intArrayOf(
+                R.string.colour_black,
+                R.string.colour_blue,
+                R.string.colour_green,
+                R.string.colour_orange,
+                R.string.colour_pink,
+                R.string.colour_purple,
+                R.string.colour_teal,
+            )
     }
 }
 
@@ -498,6 +508,12 @@ fun EditText.onText(f: (String) -> Unit) =
             override fun afterTextChanged(s: Editable) = f(s.toString())
         }
     )
+
+/** Words in another language can be longer: they end in … and never run into their neighbours. */
+fun TextView.oneLine() {
+    isSingleLine = true
+    ellipsize = TextUtils.TruncateAt.END
+}
 
 fun View.setSub(s: CharSequence) {
     findViewWithTag<TextView>("sub")?.let {

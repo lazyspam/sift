@@ -6,6 +6,7 @@ import com.lazyexec.sift.MainActivity
 import com.lazyexec.sift.R
 import com.lazyexec.sift.core.Names
 import com.lazyexec.sift.core.Prefs
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.ui.Page
 import com.lazyexec.sift.ui.onText
 
@@ -14,7 +15,7 @@ class CrashesPage(a: MainActivity) : Page(a) {
     private var query = ""
     private var sort = 0
     private val field by lazy {
-        ui.input("Search apps or errors").apply {
+        ui.input(str(R.string.crashes_search)).apply {
             isSingleLine = true
             visibility = View.GONE
             onText { q ->
@@ -26,20 +27,28 @@ class CrashesPage(a: MainActivity) : Page(a) {
 
     override fun build() =
         scroll(
-            "Crashes",
+            str(R.string.tab_crashes),
             null,
             true,
             listOf(
-                ui.button(R.drawable.ic_search, "Search") { a.toggleSearch(field) { query = "" } },
-                ui.button(R.drawable.ic_sort, "Sort") {
-                    ui.pick("Sort by", listOf("Newest", "Most crashes", "Name"), sort) {
+                ui.button(R.drawable.ic_search, str(R.string.search)) { a.toggleSearch(field) { query = "" } },
+                ui.button(R.drawable.ic_sort, str(R.string.sort)) {
+                    ui.pick(
+                        str(R.string.sort_by),
+                        listOf(str(R.string.sort_newest), str(R.string.sort_most), str(R.string.sort_name)),
+                        sort,
+                    ) {
                         sort = it
                         fill()
                     }
                 },
-                ui.button(R.drawable.ic_trash, "Clear all") {
+                ui.button(R.drawable.ic_trash, str(R.string.crashes_clear)) {
                     if (Crashes.all().isNotEmpty())
-                        ui.confirm("Clear all crashes?", "Their reports are deleted from this phone.", "Clear") {
+                        ui.confirm(
+                            str(R.string.crashes_clear_ask),
+                            str(R.string.crashes_delete_about),
+                            str(R.string.clear),
+                        ) {
                             Crashes.remove(Crashes.all().map { it.id }.toSet())
                         }
                 },
@@ -83,8 +92,8 @@ class CrashesPage(a: MainActivity) : Page(a) {
             body.addView(
                 ui.nothing(
                     if (query.isEmpty()) R.drawable.ic_crash else R.drawable.ic_search,
-                    if (query.isNotEmpty()) "Nothing matches"
-                    else if (Prefs.watch) "No crashes yet. Good." else "Crash watch is off.\nTurn it on from Home.",
+                    if (query.isNotEmpty()) str(R.string.nothing_matches)
+                    else if (Prefs.watch) str(R.string.crashes_none) else str(R.string.crashes_watch_off),
                 )
             )
             return

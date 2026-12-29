@@ -12,10 +12,13 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.lazyexec.sift.R
 import com.lazyexec.sift.app
 import com.lazyexec.sift.core.Clock
 import com.lazyexec.sift.core.Names
 import com.lazyexec.sift.core.Prefs
+import com.lazyexec.sift.core.num
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.prefs
 import com.lazyexec.sift.record.Recorder
 import com.lazyexec.sift.ui.Ui
@@ -271,7 +274,7 @@ class LineList(private val ui: Ui, private val click: (LogLine) -> Unit, private
             if (ids) b.append("  ").append(l.pid).append(':').append(l.tid)
             if (tag) b.append("  ").append(l.tag)
             // Up front, so a long tag can not push it off the screen.
-            val n = times[l]?.let { "×%,d".format(it) } ?: ""
+            val n = times[l]?.let { str(R.string.times_short, num(it)) } ?: ""
             if (n.isNotEmpty()) b.insert(1, "  $n")
             head.text =
                 SpannableStringBuilder(b).apply {

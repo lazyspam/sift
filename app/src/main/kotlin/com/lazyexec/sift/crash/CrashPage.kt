@@ -19,6 +19,8 @@ import com.lazyexec.sift.core.Clock
 import com.lazyexec.sift.core.Export
 import com.lazyexec.sift.core.Names
 import com.lazyexec.sift.core.Prefs
+import com.lazyexec.sift.core.many
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.logs.Buffers
 import com.lazyexec.sift.logs.LogLine
 import com.lazyexec.sift.record.Plan
@@ -71,7 +73,7 @@ class CrashPage(a: MainActivity, private val c: Crash) : Page(a) {
         val fold = r.kind == TraceRow.Kind.FOLD
         val first = i == 0
         val last = i == rows.size - 1
-        val s = (if (fold) "Show ${r.text}" else if (full) r.text else r.text.removePrefix("at ")).take(4_000)
+        val s = (if (fold || full) r.text else r.text.removePrefix("at ")).take(4_000)
         // Rows of code hang in a little, so where one ends and the next starts stays clear when they wrap.
         v.text =
             if (fold) s
@@ -131,14 +133,17 @@ class CrashPage(a: MainActivity, private val c: Crash) : Page(a) {
                 Names.label(c.pkg),
                 actions =
                     listOf(
-                        ui.button(R.drawable.ic_copy, "Copy") { ui.copy(text) },
-                        ui.button(R.drawable.ic_share, "Share") {
-                            ui.pick("Share", listOf("As text", "As ZIP with app and phone details")) {
+                        ui.button(R.drawable.ic_copy, str(R.string.copy)) { ui.copy(text) },
+                        ui.button(R.drawable.ic_share, str(R.string.share)) {
+                            ui.pick(
+                                str(R.string.share),
+                                listOf(str(R.string.crash_as_text), str(R.string.crash_as_zip)),
+                            ) {
                                 if (it == 0) Export.shareText(a, "${c.pkg}-crash.txt", text)
                                 else Export.shareZip(a, c.file, Export.appInfo(c.pkg), c.before)
                             }
                         },
-                        ui.button(R.drawable.ic_more, "More") { menu() },
+                        ui.button(R.drawable.ic_more, str(R.string.more)) { menu() },
                     ),
             )
         )
@@ -204,44 +209,54 @@ class CrashPage(a: MainActivity, private val c: Crash) : Page(a) {
                     }
                 }
             )
-        fact("When", Clock.near(c.time) + Clock.time(c.time).substring(5, 8))
-        short?.where?.let { fact("Where", it) }
-        short?.thread?.let { fact("Thread", if (it == "main") "main, the one that draws the screen" else it) }
+        fact(str(R.string.fact_when), Clock.near(c.time, seconds = true))
+        short?.where?.let { fact(str(R.string.fact_where), it) }
+        short?.thread?.let {
+            fact(str(R.string.fact_thread), if (it == "main") str(R.string.crash_main_thread) else it)
+        }
         val same = Crashes.all().count { it.pkg == c.pkg && it.type == c.type && it.problem.key == c.problem.key }
-        if (same > 1) fact("Happened", "$same times")
+        if (same > 1) fact(str(R.string.fact_happened), many(R.plurals.times, same))
         card.addView(View(a), ui.lp(1, 8))
 
         top.addView(
             ui.line(14, 10, 14, 0).apply {
-                tile(ui, this, R.drawable.ic_ai, "Explain", true, ::explain)
+                tile(ui, this, R.drawable.ic_ai, str(R.string.explain), true, ::explain)
                 if (c.before.exists())
-                    tile(ui, this, R.drawable.ic_past, "Before it") {
-                        a.push(RecordingPage(a, "Before the crash", null) { RecordingPage.load(c.before) })
+                    tile(ui, this, R.drawable.ic_past, str(R.string.crash_before)) {
+                        a.push(
+                            RecordingPage(a, str(R.string.crash_before_title), null) { RecordingPage.load(c.before) }
+                        )
                     }
                 a.packageManager.getLaunchIntentForPackage(c.pkg)?.let { i ->
-                    tile(ui, this, R.drawable.ic_record, "Record") {
+                    tile(ui, this, R.drawable.ic_record, str(R.string.record)) {
                         recordSheet(a, Plan(listOf(c.pkg), stopOnCrash = true, launch = true))
                     }
-                    tile(ui, this, R.drawable.ic_launch, "Open") { a.startActivity(i) }
+                    tile(ui, this, R.drawable.ic_launch, str(R.string.open)) { a.startActivity(i) }
                 }
             }
         )
         top.addView(
             ui.line(28, 16, 18, 4).apply {
-                addView(ui.label("Report", 13, ui.dim), ui.lp(0, -2, 1f))
+                addView(ui.label(str(R.string.crash_report), 13, ui.dim), ui.lp(0, -2, 1f))
                 if (short?.rows?.any { it.kind == TraceRow.Kind.FOLD } == true)
                     addView(
-                        ui.label(if (full) "Shorten" else "Show all", 13, ui.accent, true).apply {
-                            gravity = Gravity.CENTER
-                            minHeight = ui.dp(36)
-                            setPadding(ui.dp(10), 0, ui.dp(10), 0)
-                            background = ui.ripple(null, 18)
-                            setOnClickListener {
-                                full = !full
-                                head()
-                                show()
+                        ui.label(
+                                if (full) str(R.string.crash_shorten) else str(R.string.crash_show_all),
+                                13,
+                                ui.accent,
+                                true,
+                            )
+                            .apply {
+                                gravity = Gravity.CENTER
+                                minHeight = ui.dp(36)
+                                setPadding(ui.dp(10), 0, ui.dp(10), 0)
+                                background = ui.ripple(null, 18)
+                                setOnClickListener {
+                                    full = !full
+                                    head()
+                                    show()
+                                }
                             }
-                        }
                     )
             }
         )
@@ -268,8 +283,8 @@ class CrashPage(a: MainActivity, private val c: Crash) : Page(a) {
                                     s,
                                 )
                             },
-                        "Why did ${Names.label(c.pkg)} (${c.pkg}) crash, and what can I do about it?",
-                        "${Names.label(c.pkg)} crash",
+                        str(R.string.crash_ask, Names.label(c.pkg), c.pkg),
+                        str(R.string.crash_of, Names.label(c.pkg)),
                     )
                 )
             }
@@ -279,12 +294,16 @@ class CrashPage(a: MainActivity, private val c: Crash) : Page(a) {
         val muted = c.pkg in Prefs.muted
         ui.pick(
             Names.label(c.pkg),
-            listOf(if (muted) "Watch this app again" else "Ignore this app from now on", "App info", "Delete"),
+            listOf(
+                if (muted) str(R.string.crash_watch_app) else str(R.string.crash_ignore_app),
+                str(R.string.app_info),
+                str(R.string.delete),
+            ),
         ) {
             when (it) {
                 0 -> {
                     Prefs.muted = if (muted) Prefs.muted - c.pkg else Prefs.muted + c.pkg
-                    toast(if (muted) "Watching again" else "Ignored")
+                    toast(if (muted) str(R.string.crash_watching) else str(R.string.ignored))
                 }
                 1 -> appInfo(a, c.pkg)
                 2 -> {

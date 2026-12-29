@@ -10,6 +10,7 @@ import com.lazyexec.sift.MainActivity
 import com.lazyexec.sift.R
 import com.lazyexec.sift.app
 import com.lazyexec.sift.core.Names
+import com.lazyexec.sift.core.str
 
 object Notify {
     const val WATCH = "watch"
@@ -20,9 +21,11 @@ object Notify {
     fun channels(c: Context) {
         val m = c.getSystemService(NotificationManager::class.java)
         m.createNotificationChannel(
-            NotificationChannel(WATCH, "Crash watch and recording", NotificationManager.IMPORTANCE_MIN)
+            NotificationChannel(WATCH, str(R.string.notify_watch), NotificationManager.IMPORTANCE_MIN)
         )
-        m.createNotificationChannel(NotificationChannel(CRASH, "Crashes", NotificationManager.IMPORTANCE_DEFAULT))
+        m.createNotificationChannel(
+            NotificationChannel(CRASH, str(R.string.tab_crashes), NotificationManager.IMPORTANCE_DEFAULT)
+        )
     }
 
     fun recorded(f: java.io.File, why: String) {
@@ -35,7 +38,7 @@ object Notify {
             3,
             Notification.Builder(app, CRASH)
                 .setSmallIcon(R.drawable.ic_record)
-                .setContentTitle("Recording saved")
+                .setContentTitle(str(R.string.notify_recorded))
                 .setContentText(why)
                 .setAutoCancel(true)
                 .setContentIntent(
@@ -64,9 +67,9 @@ object Notify {
             2,
             Notification.Builder(app, CRASH)
                 .setSmallIcon(R.drawable.ic_crash)
-                .setContentTitle("${Names.label(c.pkg)}: ${c.type.label.lowercase()}")
-                .setContentText(c.title)
-                .setStyle(Notification.BigTextStyle().bigText(c.title))
+                .setContentTitle(str(R.string.notify_crash, Names.label(c.pkg), c.type.label))
+                .setContentText(c.title.ifEmpty { c.problem.why })
+                .setStyle(Notification.BigTextStyle().bigText(c.title.ifEmpty { c.problem.why }))
                 .setWhen(c.time)
                 .setShowWhen(true)
                 .setAutoCancel(true)

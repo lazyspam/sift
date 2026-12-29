@@ -18,7 +18,9 @@ import android.graphics.Shader
 import android.net.Uri
 import android.os.Build
 import android.view.View
+import com.lazyexec.sift.R
 import com.lazyexec.sift.app
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.main
 import com.lazyexec.sift.toast
 import com.lazyexec.sift.ui.EASE
@@ -75,7 +77,7 @@ object Cover {
                     asked = true
                     picture = b
                     done()
-                } else toast("This picture can't be opened")
+                } else toast(str(R.string.picture_bad))
             }
         }
     }

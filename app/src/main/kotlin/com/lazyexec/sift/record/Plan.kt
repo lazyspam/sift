@@ -1,6 +1,10 @@
 package com.lazyexec.sift.record
 
+import com.lazyexec.sift.R
 import com.lazyexec.sift.core.Names
+import com.lazyexec.sift.core.many
+import com.lazyexec.sift.core.num
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.logs.Levels
 import com.lazyexec.sift.prefs
 import org.json.JSONArray
@@ -31,26 +35,25 @@ data class Plan(
     val label
         get() =
             when (apps.size) {
-                0 -> "Everything"
+                0 -> str(R.string.plan_everything)
                 1 -> Names.label(apps[0])
-                else -> "${Names.label(apps[0])} +${apps.size - 1}"
+                else -> str(R.string.plan_apps, Names.label(apps[0]), num(apps.size - 1))
             }
 
     /** The rest of the plan in a few words. */
     val about
         get() =
             listOfNotNull(
-                    "from ${if (back == 1) "a minute" else "$back min"} ago".takeIf { back > 0 },
-                    "opens the app".takeIf { launch && apps.isNotEmpty() },
-                    "stops when it crashes".takeIf { stopOnCrash && apps.isNotEmpty() },
-                    "stops after $minutes min".takeIf { minutes > 0 },
-                    "${Levels.NAMES[(minPrio - 2).coerceIn(0, 5)].lowercase()} and up".takeIf { minPrio > 2 },
-                    "your filters".takeIf { filters },
-                    "floating window".takeIf { floating },
+                    if (back > 0) many(R.plurals.plan_from, back) else null,
+                    str(R.string.plan_opens).takeIf { launch && apps.isNotEmpty() },
+                    str(R.string.plan_crash).takeIf { stopOnCrash && apps.isNotEmpty() },
+                    if (minutes > 0) many(R.plurals.plan_after, minutes) else null,
+                    if (minPrio > 2) Levels.up(minPrio) else null,
+                    str(R.string.plan_filters).takeIf { filters },
+                    str(R.string.plan_floating).takeIf { floating },
                 )
                 .joinToString(" · ")
-                .ifEmpty { "until you stop it" }
-                .replaceFirstChar { it.uppercase() }
+                .ifEmpty { str(R.string.plan_until) }
 
     companion object {
         fun of(o: JSONObject): Plan {

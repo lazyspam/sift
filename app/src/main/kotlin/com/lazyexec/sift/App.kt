@@ -2,10 +2,12 @@ package com.lazyexec.sift
 
 import android.app.Application
 import android.content.SharedPreferences
+import android.content.res.Configuration
 import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
 import com.lazyexec.sift.core.Prefs
+import com.lazyexec.sift.crash.Crashes
 import com.lazyexec.sift.crash.Notify
 import com.lazyexec.sift.crash.WatchService
 import com.lazyexec.sift.reader.Access
@@ -22,6 +24,14 @@ class App : Application() {
         Shizuku.addBinderReceivedListenerSticky {
             if (Prefs.watch && Prefs.access == Access.SHIZUKU) WatchService.start(this)
         }
+    }
+
+    override fun onConfigurationChanged(c: Configuration) {
+        super.onConfigurationChanged(c)
+        // Another language: these were written in the old one.
+        Notify.channels(this)
+        Crashes.forget()
+        WatchService.refresh(this)
     }
 }
 

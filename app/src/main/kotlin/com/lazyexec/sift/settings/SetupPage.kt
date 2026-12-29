@@ -10,6 +10,7 @@ import com.lazyexec.sift.BuildConfig
 import com.lazyexec.sift.MainActivity
 import com.lazyexec.sift.R
 import com.lazyexec.sift.core.Prefs
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.crash.WatchService
 import com.lazyexec.sift.logs.Buffers
 import com.lazyexec.sift.logs.Live
@@ -31,14 +32,14 @@ class SetupPage(a: MainActivity) : Page(a) {
             if (r == PackageManager.PERMISSION_GRANTED) use(Access.SHIZUKU)
             else {
                 busy = ""
-                toast("Shizuku said no")
+                toast(str(R.string.setup_shizuku_no))
                 fill()
             }
         }
     }
 
     override fun build() =
-        scroll("Log access", "Android hides system logs from normal apps. Pick one way to unlock them.") {
+        scroll(str(R.string.settings_access), str(R.string.setup_about)) {
             body = ui.column()
             it.addView(body)
         }
@@ -66,9 +67,10 @@ class SetupPage(a: MainActivity) : Page(a) {
             ui.row(
                 ui.group(body),
                 name,
-                if (busy == x.name) "Checking…" else about,
+                if (busy == x.name) str(R.string.setup_checking) else about,
                 ui.icon(icon, if (on) ui.accent else ui.dim),
-                if (busy == x.name) ui.spinner() else if (on) ui.label("In use", 13, ui.accent, true) else ui.go(),
+                if (busy == x.name) ui.spinner()
+                else if (on) ui.label(str(R.string.setup_in_use), 13, ui.accent, true) else ui.go(),
             ) {
                 act()
             }
@@ -76,19 +78,19 @@ class SetupPage(a: MainActivity) : Page(a) {
         way(
             Access.ROOT,
             R.drawable.ic_root,
-            "Root",
-            "Everything, including live kernel logs (dmesg). Survives a restart.",
+            str(R.string.access_root),
+            str(R.string.setup_root_about),
         ) {
             use(Access.ROOT)
         }
         way(
             Access.SHIZUKU,
             R.drawable.ic_shizuku,
-            "Shizuku",
+            str(R.string.access_shizuku),
             when {
-                !Launcher.shizukuInstalled -> "No root needed. Get the free Shizuku app first."
-                !Launcher.shizukuRunning -> "Installed, but not started. Tap to open it."
-                else -> "No root needed. Start Shizuku again after each phone restart."
+                !Launcher.shizukuInstalled -> str(R.string.setup_shizuku_get)
+                !Launcher.shizukuRunning -> str(R.string.setup_shizuku_start)
+                else -> str(R.string.setup_shizuku_about)
             },
         ) {
             when {
@@ -99,38 +101,37 @@ class SetupPage(a: MainActivity) : Page(a) {
                     runCatching { Shizuku.requestPermission(7) }
                         .onFailure {
                             busy = ""
-                            toast("This Shizuku version is too old")
+                            toast(str(R.string.setup_shizuku_old))
                             fill()
                         }
                 }
                 Launcher.shizukuInstalled ->
                     a.packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")?.let(a::startActivity)
-                        ?: toast("Open Shizuku and start it")
+                        ?: toast(str(R.string.setup_shizuku_open))
                 else -> web("https://shizuku.rikka.app/download/")
             }
         }
         way(
             Access.DIRECT,
             R.drawable.ic_usb,
-            "One command from a computer",
-            if (Launcher.hasReadLogs) "The permission is there. Tap to use it."
-            else "No root and no extra app. Run it once.",
+            str(R.string.setup_adb),
+            if (Launcher.hasReadLogs) str(R.string.setup_adb_ready) else str(R.string.setup_adb_about),
         ) {
             if (Launcher.hasReadLogs) use(Access.DIRECT) else adb()
         }
         body.addView(
             ui.label(
-                    "Without root, Android does not let any app follow the kernel log. On Android 13 and newer the computer way also makes Android ask you to allow log access each time.",
+                    str(R.string.setup_note),
                     13,
                     ui.dim,
                 )
                 .apply { setPadding(ui.dp(28), ui.dp(16), ui.dp(28), 0) }
         )
 
-        val w = ui.group(body, "In the background")
-        ui.toggle(w, "Watch for crashes", "Sleeps until something crashes, so it hardly uses battery", Prefs.watch) {
+        val w = ui.group(body, str(R.string.setup_background))
+        ui.toggle(w, str(R.string.setup_watch), str(R.string.setup_watch_about), Prefs.watch) {
             if (it && Prefs.access == Access.NONE) {
-                toast("Choose an access method first")
+                toast(str(R.string.setup_first))
                 main.postDelayed(::fill, 250)
             } else {
                 Prefs.watch = it
@@ -152,10 +153,11 @@ class SetupPage(a: MainActivity) : Page(a) {
 
     private fun adb() {
         val cmd = "adb shell pm grant ${BuildConfig.APPLICATION_ID} android.permission.READ_LOGS"
-        ui.sheet("Run this once") { p, d ->
+        ui.sheet(str(R.string.setup_adb_title)) { p, d ->
             p.addView(
-                ui.label("Turn on USB debugging, connect the phone to a computer that has adb, and run:", 15, ui.dim)
-                    .apply { setPadding(ui.dp(28), ui.dp(4), ui.dp(28), ui.dp(12)) }
+                ui.label(str(R.string.setup_adb_how), 15, ui.dim).apply {
+                    setPadding(ui.dp(28), ui.dp(4), ui.dp(28), ui.dp(12))
+                }
             )
             p.addView(
                 ui.label(cmd, 13).apply {
@@ -167,17 +169,17 @@ class SetupPage(a: MainActivity) : Page(a) {
                 ui.lp(-1, -2, 0f, 16, 0, 16, 10),
             )
             p.addView(
-                ui.label("Android closes Sift when the permission arrives. Just open it again.", 13, ui.dim).apply {
+                ui.label(str(R.string.setup_adb_closes), 13, ui.dim).apply {
                     setPadding(ui.dp(28), 0, ui.dp(28), ui.dp(14))
                 }
             )
             p.addView(
                 ui.line(16, 0, 16, 0).apply {
-                    addView(ui.pill("Copy", false) { ui.copy(cmd) }, ui.lp(0, 48, 1f, 0, 0, 5))
+                    addView(ui.pill(str(R.string.copy), false) { ui.copy(cmd) }, ui.lp(0, 48, 1f, 0, 0, 5))
                     addView(
-                        ui.pill("Check") {
+                        ui.pill(str(R.string.setup_check)) {
                             d.dismiss()
-                            if (Launcher.hasReadLogs) use(Access.DIRECT) else toast("Not granted yet")
+                            if (Launcher.hasReadLogs) use(Access.DIRECT) else toast(str(R.string.setup_not_yet))
                         },
                         ui.lp(0, 48, 1f, 5),
                     )
@@ -188,12 +190,11 @@ class SetupPage(a: MainActivity) : Page(a) {
 
     /** KernelSU and APatch never ask: they hide root until the app is switched on by hand. */
     private fun noRoot() =
-        ui.sheet("Root was not granted") { p, d ->
+        ui.sheet(str(R.string.setup_root_no)) { p, d ->
             p.addView(
                 ui.label(
-                        "KernelSU or APatch: these do not ask. Open the manager, go to Superuser, find Sift and switch it on.\n\n" +
-                            "Magisk: open Superuser and switch Sift on. If it is not in the list, tap Try again and choose Grant.\n\n" +
-                            "No root on this phone? Use Shizuku or the computer way instead.",
+                        listOf(R.string.setup_root_kernelsu, R.string.setup_root_magisk, R.string.setup_root_other)
+                            .joinToString("\n\n") { str(it) },
                         15,
                         ui.dim,
                     )
@@ -201,9 +202,9 @@ class SetupPage(a: MainActivity) : Page(a) {
             )
             p.addView(
                 ui.line(16, 0, 16, 0).apply {
-                    addView(ui.pill("Close", false) { d.dismiss() }, ui.lp(0, 48, 1f, 0, 0, 5))
+                    addView(ui.pill(str(R.string.close), false) { d.dismiss() }, ui.lp(0, 48, 1f, 0, 0, 5))
                     addView(
-                        ui.pill("Try again") {
+                        ui.pill(str(R.string.try_again)) {
                             d.dismiss()
                             use(Access.ROOT)
                         },
@@ -230,9 +231,8 @@ class SetupPage(a: MainActivity) : Page(a) {
                 }
                 WatchService.restart()
                 Live.restart(true)
-                toast("Ready")
-            } else if (x == Access.ROOT) noRoot()
-            else toast(r.exceptionOrNull()?.message ?: "It did not work. Try again.")
+                toast(str(R.string.setup_ready))
+            } else if (x == Access.ROOT) noRoot() else toast(r.exceptionOrNull()?.message ?: str(R.string.setup_failed))
             fill()
         }
     }

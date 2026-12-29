@@ -18,6 +18,8 @@ android {
             manifestPlaceholders["icon"] = "android.intent.category.DEFAULT"
         } // without a second icon
     }
+    // Lists the languages found in res/values-* in the phone's settings, by itself.
+    androidResources { generateLocaleConfig = true }
     buildFeatures {
         aidl = true
         buildConfig = true
@@ -36,6 +38,8 @@ android {
             }
     }
     buildTypes {
+        // The made-up languages en-XA and ar-XB show text that is not in the resources or does not fit.
+        debug { isPseudoLocalesEnabled = true }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

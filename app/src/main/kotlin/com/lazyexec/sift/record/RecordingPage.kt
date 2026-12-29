@@ -8,7 +8,9 @@ import com.lazyexec.sift.ai.AiPage
 import com.lazyexec.sift.core.Clock
 import com.lazyexec.sift.core.Export
 import com.lazyexec.sift.core.export
-import com.lazyexec.sift.core.plural
+import com.lazyexec.sift.core.many
+import com.lazyexec.sift.core.num
+import com.lazyexec.sift.core.str
 import com.lazyexec.sift.logs.Levels
 import com.lazyexec.sift.logs.LinesPage
 import com.lazyexec.sift.logs.LogLine
@@ -43,8 +45,8 @@ class RecordingPage(
                 actions =
                     listOfNotNull(
                         searchButton(),
-                        ui.button(R.drawable.ic_flag, "Jump to") { jump() },
-                        ui.button(R.drawable.ic_more, "More") { menu() },
+                        ui.button(R.drawable.ic_flag, str(R.string.jump_to)) { jump() },
+                        ui.button(R.drawable.ic_more, str(R.string.more)) { menu() },
                     ),
             )
         )
@@ -80,13 +82,13 @@ class RecordingPage(
             ui.chips(
                     *listOfNotNull(
                             if (crash.isEmpty()) null
-                            else ui.chip(plural(crash.size, "crash", "crashes"), true, ui.red, next(crash)),
+                            else ui.chip(many(R.plurals.crashes, crash.size), true, ui.red, next(crash)),
                             if (mark.isEmpty()) null
-                            else ui.chip(plural(mark.size, "mark"), true, ui.accent, next(mark)),
+                            else ui.chip(many(R.plurals.marks, mark.size), true, ui.accent, next(mark)),
                             if (errors == 0) null
                             else
                                 ui.chip(
-                                    if (level == 6) "Only errors" else plural(errors, "error"),
+                                    if (level == 6) str(R.string.only_errors) else many(R.plurals.errors, errors),
                                     level == 6,
                                     ui.red,
                                 ) { v ->
@@ -111,7 +113,7 @@ class RecordingPage(
                 strip.set(r)
                 facts()
                 waiting(false)
-                say(if (r.isEmpty()) "Nothing was logged" else "")
+                say(if (r.isEmpty()) str(R.string.nothing_logged) else "")
                 list.set(r)
                 info(r.size)
                 if (focus == null) list.toStart() else goTo(focus)
@@ -120,10 +122,12 @@ class RecordingPage(
 
     private fun info(n: Int) =
         head.setSub(
-            (if (n < all.size) "%,d of ".format(n) else "") +
-                "%,d lines".format(all.size) +
-                (if (all.size == MAX) " (the newest)" else "") +
-                if (level > 2) " · ${Levels.NAMES[level - 2]} and up" else ""
+            listOfNotNull(
+                    if (n < all.size) many(R.plurals.lines_of, all.size, num(n)) else many(R.plurals.lines, all.size),
+                    if (all.size == MAX) str(R.string.lines_newest) else null,
+                    if (level > 2) Levels.up(level) else null,
+                )
+                .joinToString(" · ")
         )
 
     private fun apply(then: () -> Unit = {}) {
@@ -131,7 +135,7 @@ class RecordingPage(
         work({ if (q.isEmpty() && level == 2) all else all.filter { m.matches(it) || it.tag == Recorder.MARK } }) {
             list.set(it)
             info(it.size)
-            say(if (it.isEmpty()) "Nothing matches" else "")
+            say(if (it.isEmpty()) str(R.string.nothing_matches) else "")
             then()
         }
     }
@@ -174,16 +178,19 @@ class RecordingPage(
                 .partition { it.tag == Recorder.MARK || Recorder.isCrash(it) }
         val to = big.take(100) + errors.take(40)
         if (to.isEmpty()) {
-            toast("No marks or errors in here")
+            toast(str(R.string.jump_none))
             return
         }
         ui.pick(
-            "Jump to",
+            str(R.string.jump_to),
             to.map {
                 if (it.tag == Recorder.MARK) it.msg
-                else if (Recorder.isCrash(it)) "Crash" else it.msg.replace('\n', ' ').take(80)
+                else if (Recorder.isCrash(it)) str(R.string.jump_crash) else it.msg.replace('\n', ' ').take(80)
             },
-            subs = to.map { "${Clock.time(it.time)} · " + if (it.tag == Recorder.MARK) "Your mark" else it.tag },
+            subs =
+                to.map {
+                    "${Clock.time(it.time)} · " + if (it.tag == Recorder.MARK) str(R.string.jump_mark) else it.tag
+                },
         ) { i ->
             if (to[i] in list.all) goTo(to[i])
             else {
@@ -196,20 +203,20 @@ class RecordingPage(
     private fun menu() {
         val items =
             arrayListOf<Pair<String, () -> Unit>>(
-                "Explain with AI" to { a.push(AiPage(a, all, about = title)) },
-                "Level" to
+                str(R.string.explain_ai) to { a.push(AiPage(a, all, about = title)) },
+                str(R.string.level) to
                     {
-                        ui.pick("Show from", Levels.NAMES, level - 2) {
+                        ui.pick(str(R.string.show_from), Levels.names(), level - 2) {
                             level = it + 2
                             apply { list.toStart() }
                             facts()
                         }
                     },
-                "Go to the end" to { list.toEnd() },
+                str(R.string.jump_end) to { list.toEnd() },
             )
         if (file != null)
             items +=
-                "Share as ZIP" to
+                str(R.string.share_zip) to
                     {
                         Export.shareZip(
                             a,
@@ -219,7 +226,7 @@ class RecordingPage(
                     }
         else
             items +=
-                "Share as text" to
+                str(R.string.share_text) to
                     {
                         Export.shareText(
                             a,
@@ -277,7 +284,7 @@ class Timeline(private val ui: Ui, private val go: (Long) -> Unit) : View(ui.a) 
     private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
 
     init {
-        contentDescription = "Timeline. Touch to jump."
+        contentDescription = str(R.string.timeline)
     }
 
     fun set(l: List<LogLine>) {
