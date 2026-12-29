@@ -17,17 +17,32 @@ import rikka.shizuku.Shizuku
 object ShizukuShell {
     private var shell: IShell? = null
     private val args by lazy {
-        Shizuku.UserServiceArgs(ComponentName(app, ShellService::class.java)).daemon(false).processNameSuffix("shell")
-            .debuggable(BuildConfig.DEBUG).version(BuildConfig.VERSION_CODE)
+        Shizuku.UserServiceArgs(ComponentName(app, ShellService::class.java))
+            .daemon(false)
+            .processNameSuffix("shell")
+            .debuggable(BuildConfig.DEBUG)
+            .version(BuildConfig.VERSION_CODE)
     }
 
-    @Synchronized fun get(): IShell {
-        shell?.takeIf { it.asBinder().pingBinder() }?.let { return it }
+    @Synchronized
+    fun get(): IShell {
+        shell
+            ?.takeIf { it.asBinder().pingBinder() }
+            ?.let {
+                return it
+            }
         val ready = CountDownLatch(1)
-        val c = object : ServiceConnection {
-            override fun onServiceConnected(n: ComponentName, b: IBinder) { shell = IShell.Stub.asInterface(b); ready.countDown() }
-            override fun onServiceDisconnected(n: ComponentName) { shell = null }
-        }
+        val c =
+            object : ServiceConnection {
+                override fun onServiceConnected(n: ComponentName, b: IBinder) {
+                    shell = IShell.Stub.asInterface(b)
+                    ready.countDown()
+                }
+
+                override fun onServiceDisconnected(n: ComponentName) {
+                    shell = null
+                }
+            }
         shell = null
         Shizuku.bindUserService(args, c)
         ready.await(15, TimeUnit.SECONDS)
@@ -39,7 +54,9 @@ object ShizukuShell {
 class ShellService() : IShell.Stub() {
     @Suppress("UNUSED_PARAMETER") constructor(context: Context) : this()
 
-    override fun destroy() { exitProcess(0) }
+    override fun destroy() {
+        exitProcess(0)
+    }
 
     override fun start(command: Array<String>): Array<ParcelFileDescriptor> {
         val out = ParcelFileDescriptor.createPipe()
@@ -48,9 +65,11 @@ class ShellService() : IShell.Stub() {
         ProcessBuilder(*command)
             .redirectOutput(File("/proc/self/fd/${out[1].fd}"))
             .redirectInput(File("/proc/self/fd/${input[0].fd}"))
-            .redirectError(File("/dev/null")).start().also { p -> Thread { p.waitFor() }.start() }
-        out[1].close(); input[0].close()
+            .redirectError(File("/dev/null"))
+            .start()
+            .also { p -> Thread { p.waitFor() }.start() }
+        out[1].close()
+        input[0].close()
         return arrayOf(out[0], input[1])
     }
-
 }

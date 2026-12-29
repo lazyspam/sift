@@ -11,15 +11,41 @@ class Answer(val id: Long, val about: String, val log: String, val turns: List<S
 
 object Answers {
     private const val MAX = 50
-    private val dir get() = File(app.filesDir, "answers").apply { mkdirs() }
-    fun ids(): List<Long> = dir.list().orEmpty().mapNotNull { it.removeSuffix(".json").toLongOrNull() }.sortedDescending()
+    private val dir
+        get() = File(app.filesDir, "answers").apply { mkdirs() }
+
+    fun ids(): List<Long> =
+        dir.list().orEmpty().mapNotNull { it.removeSuffix(".json").toLongOrNull() }.sortedDescending()
+
     fun load(id: Long): Answer? = runCatching {
-        val o = JSONObject(File(dir, "$id.json").readText()); val t = o.getJSONArray("turns")
-        Answer(id, o.getString("about"), o.getString("log"), List(t.length()) { t.getString(it) }, o.getInt("tokens"), o.getString("by"))
-    }.getOrNull()
+        val o = JSONObject(File(dir, "$id.json").readText())
+        val t = o.getJSONArray("turns")
+        Answer(
+            id,
+            o.getString("about"),
+            o.getString("log"),
+            List(t.length()) { t.getString(it) },
+            o.getInt("tokens"),
+            o.getString("by"),
+        )
+    }
+        .getOrNull()
+
     fun save(x: Answer) {
-        File(dir, "${x.id}.json").writeSafely(JSONObject().put("about", x.about).put("log", x.log).put("turns", JSONArray(x.turns)).put("tokens", x.tokens).put("by", x.by).toString())
+        File(dir, "${x.id}.json")
+            .writeSafely(
+                JSONObject()
+                    .put("about", x.about)
+                    .put("log", x.log)
+                    .put("turns", JSONArray(x.turns))
+                    .put("tokens", x.tokens)
+                    .put("by", x.by)
+                    .toString()
+            )
         ids().drop(MAX).forEach(::remove)
     }
-    fun remove(id: Long) { File(dir, "$id.json").delete() }
+
+    fun remove(id: Long) {
+        File(dir, "$id.json").delete()
+    }
 }

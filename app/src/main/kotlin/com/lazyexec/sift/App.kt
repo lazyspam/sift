@@ -25,10 +25,18 @@ class App : Application() {
     }
 }
 
-lateinit var app: App private set
-lateinit var prefs: SharedPreferences private set
+lateinit var app: App
+    private set
+lateinit var prefs: SharedPreferences
+    private set
 val main = Handler(Looper.getMainLooper())
-private val pool = Executors.newFixedThreadPool(2) { Thread(it, "work").apply { priority = Thread.MIN_PRIORITY + 1; isDaemon = true } }
+private val pool =
+    Executors.newFixedThreadPool(2) {
+        Thread(it, "work").apply {
+            priority = Thread.MIN_PRIORITY + 1
+            isDaemon = true
+        }
+    }
 
 /** Work off the main thread, then back on it. */
 fun <T> work(job: () -> T, done: (T) -> Unit = {}) {

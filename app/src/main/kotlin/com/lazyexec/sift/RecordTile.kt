@@ -24,13 +24,22 @@ class RecordTile : TileService() {
     }
 
     override fun onClick() {
-        if (Recorder.file != null) { Recorder.stop(); toast("Recording saved") }
+        if (Recorder.file != null) {
+            Recorder.stop()
+            toast("Recording saved")
+        }
         // Without root or Shizuku, Android gives logs only to an app that is on screen.
         else if (Prefs.access == Access.NONE || Prefs.access == Access.DIRECT) {
             val i = Intent(this, MainActivity::class.java).setAction("record").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            if (Build.VERSION.SDK_INT >= 34) startActivityAndCollapse(android.app.PendingIntent.getActivity(this, 9, i, android.app.PendingIntent.FLAG_IMMUTABLE))
+            if (Build.VERSION.SDK_INT >= 34)
+                startActivityAndCollapse(
+                    android.app.PendingIntent.getActivity(this, 9, i, android.app.PendingIntent.FLAG_IMMUTABLE)
+                )
             else @Suppress("DEPRECATION", "StartActivityAndCollapseDeprecated") startActivityAndCollapse(i)
-        } else { Recorder.start(Plan.last.copy(launch = false)); if (Plan.last.floating) Floating.show() }
+        } else {
+            Recorder.start(Plan.last.copy(launch = false))
+            if (Plan.last.floating) Floating.show()
+        }
         draw()
     }
 }

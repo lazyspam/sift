@@ -54,7 +54,10 @@ std::vector<std::string> about;
 
 size_t pending() { return out.size() - outPos; }
 
-template <class T> void put(T v) { out.append(reinterpret_cast<const char*>(&v), sizeof v); }
+template <class T>
+void put(T v) {
+    out.append(reinterpret_cast<const char*>(&v), sizeof v);
+}
 
 void status(const std::string& s) {
     put<uint32_t>(1 + s.size());
@@ -64,29 +67,47 @@ void status(const std::string& s) {
 
 bool wanted(int32_t uid, const char* msg, size_t n) {
     if (uids.empty()) return true;
-    for (int u : uids) if (u == uid % 100000) return true;
+    for (int u : uids)
+        if (u == uid % 100000) return true;
     if (uid % 100000 >= 10000) return false;
-    for (auto& a : about) if (memmem(msg, n, a.data(), a.size())) return true;
+    for (auto& a : about)
+        if (memmem(msg, n, a.data(), a.size())) return true;
     return false;
 }
 
 std::vector<std::string> split(const char* s) {
     std::vector<std::string> v;
     std::string t;
-    for (; s && *s; s++) { if (*s != ',') { t += *s; continue; } if (!t.empty()) v.push_back(t); t.clear(); }
+    for (; s && *s; s++) {
+        if (*s != ',') {
+            t += *s;
+            continue;
+        }
+        if (!t.empty()) v.push_back(t);
+        t.clear();
+    }
     if (!t.empty()) v.push_back(t);
     return v;
 }
 
-void line(uint8_t lid, uint8_t prio, int32_t pid, int32_t tid, int32_t uid, int64_t ms, const char* tag,
-          size_t tagLen, const char* msg, size_t msgLen) {
+void line(uint8_t lid, uint8_t prio, int32_t pid, int32_t tid, int32_t uid, int64_t ms, const char* tag, size_t tagLen,
+          const char* msg, size_t msgLen) {
     if (!wanted(uid, msg, msgLen)) return;
     // The app can not keep up: shed the noise first, everything only as the last resort.
-    if (pending() > kHardLimit || (pending() > kSoftLimit && prio <= 3)) { dropped++; return; }
+    if (pending() > kHardLimit || (pending() > kSoftLimit && prio <= 3)) {
+        dropped++;
+        return;
+    }
     while (msgLen && (msg[msgLen - 1] == '\n' || msg[msgLen - 1] == '\0')) msgLen--;
     if (tagLen > 1024) tagLen = 1024;
     put<uint32_t>(1 + 2 + 12 + 8 + 2 + tagLen + msgLen);
-    put<uint8_t>(1); put(lid); put(prio); put(pid); put(tid); put(uid); put(ms);
+    put<uint8_t>(1);
+    put(lid);
+    put(prio);
+    put(pid);
+    put(tid);
+    put(uid);
+    put(ms);
     put<uint16_t>(tagLen);
     out.append(tag, tagLen);
     out.append(msg, msgLen);
@@ -95,7 +116,9 @@ void line(uint8_t lid, uint8_t prio, int32_t pid, int32_t tid, int32_t uid, int6
 /** false when the reader is gone */
 bool flush() {
     if (dropped && pending() < kSoftLimit) {
-        put<uint32_t>(5); put<uint8_t>(2); put(dropped);
+        put<uint32_t>(5);
+        put<uint8_t>(2);
+        put(dropped);
         dropped = 0;
     }
     while (pending()) {
@@ -107,8 +130,13 @@ bool flush() {
         }
         outPos += n;
     }
-    if (!pending()) { out.clear(); outPos = 0; }
-    else if (outPos > kSoftLimit) { out.erase(0, outPos); outPos = 0; }
+    if (!pending()) {
+        out.clear();
+        outPos = 0;
+    } else if (outPos > kSoftLimit) {
+        out.erase(0, outPos);
+        outPos = 0;
+    }
     return true;
 }
 
@@ -136,7 +164,8 @@ const std::string& eventTag(uint32_t id) {
         if (FILE* f = fopen("/system/etc/event-log-tags", "re")) {
             char l[1024], n[256];
             unsigned v;
-            while (fgets(l, sizeof l, f)) if (sscanf(l, "%u %255s", &v, n) == 2) names[v] = n;
+            while (fgets(l, sizeof l, f))
+                if (sscanf(l, "%u %255s", &v, n) == 2) names[v] = n;
             fclose(f);
         }
         names[0] = "event";
@@ -149,24 +178,56 @@ bool eventValue(const uint8_t*& p, const uint8_t* end, std::string& s, int depth
     if (p >= end || depth > 8) return false;
     char b[40];
     switch (*p++) {
-        case 0: { int32_t v; if (end - p < 4) return false; memcpy(&v, p, 4); p += 4; s += std::to_string(v); return true; }
-        case 1: { int64_t v; if (end - p < 8) return false; memcpy(&v, p, 8); p += 8; s += std::to_string(v); return true; }
+        case 0: {
+            int32_t v;
+            if (end - p < 4) return false;
+            memcpy(&v, p, 4);
+            p += 4;
+            s += std::to_string(v);
+            return true;
+        }
+        case 1: {
+            int64_t v;
+            if (end - p < 8) return false;
+            memcpy(&v, p, 8);
+            p += 8;
+            s += std::to_string(v);
+            return true;
+        }
         case 2: {
-            uint32_t n; if (end - p < 4) return false; memcpy(&n, p, 4); p += 4;
+            uint32_t n;
+            if (end - p < 4) return false;
+            memcpy(&n, p, 4);
+            p += 4;
             bool whole = n <= static_cast<size_t>(end - p);
             if (!whole) n = end - p;
-            s.append(reinterpret_cast<const char*>(p), n); p += n;
+            s.append(reinterpret_cast<const char*>(p), n);
+            p += n;
             return whole;
         }
         case 3: {
             if (p >= end) return false;
             int n = *p++;
             s += '[';
-            for (int i = 0; i < n; i++) { if (i) s += ','; if (!eventValue(p, end, s, depth + 1)) { s += ']'; return false; } }
+            for (int i = 0; i < n; i++) {
+                if (i) s += ',';
+                if (!eventValue(p, end, s, depth + 1)) {
+                    s += ']';
+                    return false;
+                }
+            }
             s += ']';
             return true;
         }
-        case 4: { float v; if (end - p < 4) return false; memcpy(&v, p, 4); p += 4; snprintf(b, sizeof b, "%g", v); s += b; return true; }
+        case 4: {
+            float v;
+            if (end - p < 4) return false;
+            memcpy(&v, p, 4);
+            p += 4;
+            snprintf(b, sizeof b, "%g", v);
+            s += b;
+            return true;
+        }
     }
     return false;
 }
@@ -205,7 +266,11 @@ bool drain(int fd, bool onlyAnr, uint64_t& seen) {
     static char buf[8192] __attribute__((aligned(8)));
     for (size_t start = pending(), rounds = 0; pending() < start + kRound && rounds < 20000; rounds++) {
         ssize_t n = recv(fd, buf, sizeof buf, MSG_DONTWAIT);
-        if (n > 0) { seen++; packet(buf, n, onlyAnr); continue; }
+        if (n > 0) {
+            seen++;
+            packet(buf, n, onlyAnr);
+            continue;
+        }
         if (n < 0 && errno == EINTR) continue;
         return n < 0 && errno == EAGAIN;
     }
@@ -225,11 +290,17 @@ bool allowed() {
     bool others = false;
     while (!others) {
         pollfd p[] = {{0, 0, 0}, {d, POLLIN, 0}};
-        if (poll(p, 2, -1) < 0) { if (errno == EINTR) continue; break; }
+        if (poll(p, 2, -1) < 0) {
+            if (errno == EINTR) continue;
+            break;
+        }
         if (p[0].revents & (POLLHUP | POLLERR | POLLNVAL)) break;
         if (!p[1].revents) continue;
         ssize_t n = recv(d, b, sizeof b, MSG_DONTWAIT);
-        if (n <= 0) { if (n < 0 && (errno == EINTR || errno == EAGAIN)) continue; break; }
+        if (n <= 0) {
+            if (n < 0 && (errno == EINTR || errno == EAGAIN)) continue;
+            break;
+        }
         Entry e;
         if (static_cast<size_t>(n) < sizeof e) continue;
         memcpy(&e, b, sizeof e);
@@ -241,7 +312,11 @@ bool allowed() {
 
 // ---- the kernel log
 
-int64_t nowMs(clockid_t c) { timespec t; clock_gettime(c, &t); return int64_t(t.tv_sec) * 1000 + t.tv_nsec / 1000000; }
+int64_t nowMs(clockid_t c) {
+    timespec t;
+    clock_gettime(c, &t);
+    return int64_t(t.tv_sec) * 1000 + t.tv_nsec / 1000000;
+}
 
 void drainKernel(int fd, int64_t after) {
     static char buf[8192 + 1];
@@ -250,12 +325,16 @@ void drainKernel(int fd, int64_t after) {
         ssize_t n = read(fd, buf, sizeof buf - 1);
         if (n < 0) {
             if (errno == EINTR) continue;
-            if (errno == EPIPE) { dropped++; continue; }  // overwritten before we got there
+            if (errno == EPIPE) {
+                dropped++;
+                continue;
+            }  // overwritten before we got there
             return;
         }
         if (n == 0) return;
         buf[n] = 0;
-        unsigned prio; unsigned long long seq, us;
+        unsigned prio;
+        unsigned long long seq, us;
         if (sscanf(buf, "%u,%llu,%llu", &prio, &seq, &us) != 3) continue;
         char* m = strchr(buf, ';');
         if (!m) continue;
@@ -277,7 +356,8 @@ void drainKernel(int fd, int64_t after) {
 
 const char* arg(int c, char** v, const char* name) {
     size_t n = strlen(name);
-    for (int i = 2; i < c; i++) if (!strncmp(v[i], name, n)) return v[i] + n;
+    for (int i = 2; i < c; i++)
+        if (!strncmp(v[i], name, n)) return v[i] + n;
     return nullptr;
 }
 
@@ -301,7 +381,10 @@ int main(int argc, char** argv) {
     std::string mode = argc > 1 ? argv[1] : "";
     if (mode == "probe") return probe();
     bool watch = mode == "watch";
-    if (!watch && mode != "stream") { fprintf(stderr, "usage: stream|watch|probe\n"); return 2; }
+    if (!watch && mode != "stream") {
+        fprintf(stderr, "usage: stream|watch|probe\n");
+        return 2;
+    }
 
     fcntl(1, F_SETFL, fcntl(1, F_GETFL) | O_NONBLOCK);
     if (const char* p = arg(argc, argv, "--prio=")) minPrio = atoi(p);
@@ -315,7 +398,11 @@ int main(int argc, char** argv) {
     int traces = -1;
     if (watch && !arg(argc, argv, "--no-anr")) {
         traces = inotify_init1(IN_NONBLOCK | IN_CLOEXEC);
-        if (inotify_add_watch(traces, "/data/anr", IN_CREATE | IN_MOVED_TO) < 0) { close(traces); traces = -1; lids = "2,4"; }
+        if (inotify_add_watch(traces, "/data/anr", IN_CREATE | IN_MOVED_TO) < 0) {
+            close(traces);
+            traces = -1;
+            lids = "2,4";
+        }
     }
     int64_t anrFrom = nowMs(CLOCK_REALTIME);
 
@@ -327,23 +414,37 @@ int main(int argc, char** argv) {
     }
     int log = -1;
     if (!lids.empty()) {
-        log = logd(std::string(dump ? "dumpAndClose" : "stream") + " lids=" + lids + (start.empty() ? "" : " start=" + start));
-        if (log < 0) { status(std::string("logd-failed ") + strerror(errno)); flush(); return 3; }
-        if (!allowed()) { status("logd-denied"); flush(); return 3; }
+        log = logd(std::string(dump ? "dumpAndClose" : "stream") + " lids=" + lids +
+                   (start.empty() ? "" : " start=" + start));
+        if (log < 0) {
+            status(std::string("logd-failed ") + strerror(errno));
+            flush();
+            return 3;
+        }
+        if (!allowed()) {
+            status("logd-denied");
+            flush();
+            return 3;
+        }
     }
     status("ready");
 
     uint64_t seen = 0;
     while (true) {
         if (!flush()) return 0;
-        pollfd p[] = {{0, 0, 0}, {pending() ? 1 : -1, POLLOUT, 0}, {log, POLLIN, 0}, {kernel, POLLIN, 0}, {traces, POLLIN, 0}};
-        if (poll(p, 5, -1) < 0) { if (errno == EINTR) continue; return 1; }
+        pollfd p[] = {
+            {0, 0, 0}, {pending() ? 1 : -1, POLLOUT, 0}, {log, POLLIN, 0}, {kernel, POLLIN, 0}, {traces, POLLIN, 0}};
+        if (poll(p, 5, -1) < 0) {
+            if (errno == EINTR) continue;
+            return 1;
+        }
         if (p[0].revents & (POLLHUP | POLLERR | POLLNVAL)) return 0;
         if (!((p[2].revents | p[3].revents | p[4].revents))) continue;
         usleep(watch ? 250000 : 50000);  // let a burst gather: one wake-up instead of hundreds
         if (p[4].revents) {
             char b[4096];
-            while (read(traces, b, sizeof b) > 0) {}
+            while (read(traces, b, sizeof b) > 0) {
+            }
             char s[64];
             snprintf(s, sizeof s, "%lld.%03lld000000", (long long)(anrFrom / 1000), (long long)(anrFrom % 1000));
             anrFrom = nowMs(CLOCK_REALTIME);
@@ -351,7 +452,8 @@ int main(int argc, char** argv) {
             uint64_t n = 0;
             if (d >= 0) {
                 pollfd q{d, POLLIN, 0};
-                while (poll(&q, 1, 3000) > 0 && drain(d, true, n)) {}
+                while (poll(&q, 1, 3000) > 0 && drain(d, true, n)) {
+                }
                 close(d);
             }
         }

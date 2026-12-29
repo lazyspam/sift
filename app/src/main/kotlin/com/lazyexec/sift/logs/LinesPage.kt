@@ -35,42 +35,83 @@ abstract class LinesPage(a: MainActivity, private val tab: Boolean) : Page(a) {
 
     /** Adds the title row. */
     protected abstract fun fillHead(h: LinearLayout)
+
     protected lateinit var field: android.widget.EditText
+
     protected abstract fun search(q: String)
+
     protected abstract fun open(l: LogLine)
 
     override fun build(): View {
         list = LineList(ui, ::open) { selection() }
         head = ui.column()
         fillHead(head)
-        val s = ui.input("Search text or tag").apply { isSingleLine = true; setText(startQuery()); visibility = if (text.isEmpty()) View.GONE else View.VISIBLE }
+        val s =
+            ui.input("Search text or tag").apply {
+                isSingleLine = true
+                setText(startQuery())
+                visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
+            }
         field = s
-        val later = Runnable { val q = s.text.toString().trim(); list.query = q; search(q) }
-        s.onText { main.removeCallbacks(later); main.postDelayed(later, 220) }
+        val later = Runnable {
+            val q = s.text.toString().trim()
+            list.query = q
+            search(q)
+        }
+        s.onText {
+            main.removeCallbacks(later)
+            main.postDelayed(later, 220)
+        }
         head.addView(s, ui.lp(-1, -2, 0f, 14, 0, 14, 6))
         count = ui.label("", 16, ui.text, true)
-        picked = ui.line(8, 4, 8, 4).apply {
-            visibility = View.GONE; setBackgroundColor(ui.bg)
-            addView(ui.button(R.drawable.ic_close, "Clear selection") { list.clearSelection() })
-            addView(count, ui.lp(0, -2, 1f, 6))
-            addView(ui.button(R.drawable.ic_ai, "Explain with AI", ui.accent) { val l = sorted(); list.clearSelection(); a.push(AiPage(a, l, about = plural(l.size, "chosen line"))) })
-            addView(ui.button(R.drawable.ic_copy, "Copy") { ui.copy(sorted().joinToString("\n") { it.export() }); list.clearSelection() })
-            addView(ui.button(R.drawable.ic_more, "More") { more() })
-        }
+        picked =
+            ui.line(8, 4, 8, 4).apply {
+                visibility = View.GONE
+                setBackgroundColor(ui.bg)
+                addView(ui.button(R.drawable.ic_close, "Clear selection") { list.clearSelection() })
+                addView(count, ui.lp(0, -2, 1f, 6))
+                addView(
+                    ui.button(R.drawable.ic_ai, "Explain with AI", ui.accent) {
+                        val l = sorted()
+                        list.clearSelection()
+                        a.push(AiPage(a, l, about = plural(l.size, "chosen line")))
+                    }
+                )
+                addView(
+                    ui.button(R.drawable.ic_copy, "Copy") {
+                        ui.copy(sorted().joinToString("\n") { it.export() })
+                        list.clearSelection()
+                    }
+                )
+                addView(ui.button(R.drawable.ic_more, "More") { more() })
+            }
         empty = ui.nothing(R.drawable.ic_search, "").apply { visibility = View.GONE }
         wait = Loading(ui, Loading.Kind.LINES, 20)
-        jump = ui.button(R.drawable.ic_down, "Newest", ui.accent, true) { list.toEnd() }.apply { visibility = View.GONE }
+        jump =
+            ui.button(R.drawable.ic_down, "Newest", ui.accent, true) { list.toEnd() }.apply { visibility = View.GONE }
         list.scrolled = { jump.visibility = if (list.atEnd) View.GONE else View.VISIBLE }
-        val body = FrameLayout(a).apply {
-            addView(list.view, FrameLayout.LayoutParams(-1, -1)); addView(wait, FrameLayout.LayoutParams(-1, -1)); addView(empty, FrameLayout.LayoutParams(-1, -2))
-            addView(jump, FrameLayout.LayoutParams(ui.dp(46), ui.dp(46), Gravity.BOTTOM or Gravity.END))
-        }
+        val body =
+            FrameLayout(a).apply {
+                addView(list.view, FrameLayout.LayoutParams(-1, -1))
+                addView(wait, FrameLayout.LayoutParams(-1, -1))
+                addView(empty, FrameLayout.LayoutParams(-1, -2))
+                addView(jump, FrameLayout.LayoutParams(ui.dp(46), ui.dp(46), Gravity.BOTTOM or Gravity.END))
+            }
         return ui.column().apply {
             setBackgroundColor(ui.bg)
-            addView(picked, LinearLayout.LayoutParams(-1, -2)); addView(head, LinearLayout.LayoutParams(-1, -2)); addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
+            addView(picked, LinearLayout.LayoutParams(-1, -2))
+            addView(head, LinearLayout.LayoutParams(-1, -2))
+            addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
             a.insets(this) { t, b ->
-                setPadding(0, t, 0, 0); list.view.setPadding(0, 0, 0, b + ui.dp(if (tab) 84 else 16))
-                (jump.layoutParams as FrameLayout.LayoutParams).setMargins(0, 0, ui.dp(18), b + ui.dp(if (tab) 88 else 20)); jump.requestLayout()
+                setPadding(0, t, 0, 0)
+                list.view.setPadding(0, 0, 0, b + ui.dp(if (tab) 84 else 16))
+                (jump.layoutParams as FrameLayout.LayoutParams).setMargins(
+                    0,
+                    0,
+                    ui.dp(18),
+                    b + ui.dp(if (tab) 88 else 20),
+                )
+                jump.requestLayout()
             }
         }
     }
@@ -80,8 +121,11 @@ abstract class LinesPage(a: MainActivity, private val tab: Boolean) : Page(a) {
         wait.visibility = if (on) View.VISIBLE else View.GONE
         if (!on) list.view.appear()
     }
+
     protected open fun startQuery() = ""
+
     protected fun searchButton() = ui.button(R.drawable.ic_search, "Search") { a.toggleSearch(field) }
+
     private fun sorted() = list.selected.sortedBy { it.id }
 
     private fun selection() {
@@ -92,22 +136,53 @@ abstract class LinesPage(a: MainActivity, private val tab: Boolean) : Page(a) {
         count.text = "$n selected"
     }
 
-    override fun back(): Boolean = if (::list.isInitialized && list.selected.isNotEmpty()) { list.clearSelection(); true }
-        else if (::field.isInitialized && field.visibility == View.VISIBLE) { a.toggleSearch(field); true } else false
+    override fun back(): Boolean =
+        if (::list.isInitialized && list.selected.isNotEmpty()) {
+            list.clearSelection()
+            true
+        } else if (::field.isInitialized && field.visibility == View.VISIBLE) {
+            a.toggleSearch(field)
+            true
+        } else false
 
     private fun more() {
         val one = list.selected.singleOrNull()
-        val items = arrayListOf<Pair<String, () -> Unit>>(
-            "Select all" to { list.selectAll() },
-            "Save to recordings" to { val l = sorted(); list.clearSelection(); work({ Recorder.save(l) }) { toast("Saved to recordings") } },
-            "Share as text" to { val l = sorted(); list.clearSelection(); Export.shareText(a, "sift-${Clock.file(System.currentTimeMillis())}.txt", l.joinToString("\n") { it.export() }) })
+        val items =
+            arrayListOf<Pair<String, () -> Unit>>(
+                "Select all" to { list.selectAll() },
+                "Save to recordings" to
+                    {
+                        val l = sorted()
+                        list.clearSelection()
+                        work({ Recorder.save(l) }) { toast("Saved to recordings") }
+                    },
+                "Share as text" to
+                    {
+                        val l = sorted()
+                        list.clearSelection()
+                        Export.shareText(
+                            a,
+                            "sift-${Clock.file(System.currentTimeMillis())}.txt",
+                            l.joinToString("\n") { it.export() },
+                        )
+                    },
+            )
         if (one != null) {
             items += "Show only this tag" to { filter(Filter(System.nanoTime(), one.tag, tag = one.tag)) }
-            items += "Hide this tag" to { filter(Filter(System.nanoTime(), "Hide ${one.tag}", including = false, tag = one.tag)) }
-            Names.packages(one.uid).firstOrNull()?.let { p -> items += "Show only ${Names.label(p)}" to { filter(Filter(System.nanoTime(), Names.label(p), pkg = p)) } }
+            items +=
+                "Hide this tag" to
+                    {
+                        filter(Filter(System.nanoTime(), "Hide ${one.tag}", including = false, tag = one.tag))
+                    }
+            Names.packages(one.uid).firstOrNull()?.let { p ->
+                items += "Show only ${Names.label(p)}" to { filter(Filter(System.nanoTime(), Names.label(p), pkg = p)) }
+            }
         }
         ui.pick("${list.selected.size} selected", items.map { it.first }) { items[it].second() }
     }
 
-    private fun filter(f: Filter) { list.clearSelection(); a.push(FilterPage(a, f)) }
+    private fun filter(f: Filter) {
+        list.clearSelection()
+        a.push(FilterPage(a, f))
+    }
 }

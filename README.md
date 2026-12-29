@@ -42,11 +42,11 @@ A small native program reads the log straight from Android's log service instead
 1. Get the APK from [Releases](../../releases). Android 8.0 or newer.
 2. Open Sift and choose how it may read the logs:
 
-| | Root | Shizuku | One adb command |
-|---|---|---|---|
-| App and system logs | ✓ | ✓ | ✓ |
-| Crash reports | ✓ | ✓ | ✓ |
-| Kernel log (dmesg) | ✓ | — | — |
+|                     | Root | Shizuku | One adb command |
+| ------------------- | ---- | ------- | --------------- |
+| App and system logs | ✓    | ✓       | ✓               |
+| Crash reports       | ✓    | ✓       | ✓               |
+| Kernel log (dmesg)  | ✓    | —       | —               |
 
 The adb command is needed only once:
 
