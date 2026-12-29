@@ -1,0 +1,4 @@
+<resources>
+    <string name="sc_record">Record an app</string>
+    <string name="sc_logs">Live logs</string>
+</resources>

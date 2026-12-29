@@ -1,0 +1,8 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="record" android:enabled="true" android:icon="@drawable/sc_record" android:shortcutShortLabel="@string/sc_record">
+        <intent android:action="record" android:targetPackage="com.lazyexec.sift" android:targetClass="com.lazyexec.sift.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="logs" android:enabled="true" android:icon="@drawable/sc_logs" android:shortcutShortLabel="@string/sc_logs">
+        <intent android:action="logs" android:targetPackage="com.lazyexec.sift" android:targetClass="com.lazyexec.sift.MainActivity" />
+    </shortcut>
+</shortcuts>
