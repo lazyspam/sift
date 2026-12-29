@@ -1,5 +1,23 @@
 package com.lazyexec.sift
 
+import com.lazyexec.sift.ai.Digest
+import com.lazyexec.sift.ai.looseRefs
+import com.lazyexec.sift.ai.refsIn
+import com.lazyexec.sift.core.Clock
+import com.lazyexec.sift.crash.CrashAssembler
+import com.lazyexec.sift.crash.CrashReport
+import com.lazyexec.sift.crash.CrashType
+import com.lazyexec.sift.crash.Trace
+import com.lazyexec.sift.crash.TraceRow
+import com.lazyexec.sift.crash.brief
+import com.lazyexec.sift.crash.meaning
+import com.lazyexec.sift.crash.problem
+import com.lazyexec.sift.crash.trace
+import com.lazyexec.sift.logs.Buffers
+import com.lazyexec.sift.logs.Filter
+import com.lazyexec.sift.logs.LogLine
+import com.lazyexec.sift.logs.Matcher
+import com.lazyexec.sift.logs.alike
 import org.junit.Assert.*
 import org.junit.Test
 
