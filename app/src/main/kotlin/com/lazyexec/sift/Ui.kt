@@ -38,7 +38,7 @@ import android.widget.TextView
 val EASE = PathInterpolator(0.22f, 1f, 0.36f, 1f)
 val MEDIUM: Typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
 
-/** Plain-view widgets in the HyperOS manner: big titles, rounded groups, quiet colours. */
+/** Plain-view widgets in the HyperOS manner: rounded groups in black and white. Colour means something: red is an error, amber a warning. */
 class Ui(val a: Activity) {
     val dark = when (prefs.getString("theme", "system")) {
         "light" -> false; "dark" -> true
@@ -51,18 +51,19 @@ class Ui(val a: Activity) {
     val text = if (dark) 0xFFE9EAEC.toInt() else 0xFF14161A.toInt()
     val dim = if (dark) 0xFF969BA3.toInt() else 0xFF676D76.toInt()
     val press = if (dark) 0x1FFFFFFF else 0x12000000
-    val accent = ACCENTS[prefs.getInt("accent", 0).coerceIn(ACCENTS.indices)].let { if (dark) it.second else it.first }
+    val accent = ACCENTS[prefs.getInt("colour", 0).coerceIn(ACCENTS.indices)].let { if (dark) it.second else it.first }
     val red = if (dark) 0xFFFF6961.toInt() else 0xFFD0342C.toInt()
     val amber = if (dark) 0xFFFFB340.toInt() else 0xFFA86200.toInt()
-    val green = if (dark) 0xFF4CD471.toInt() else 0xFF1C8A3E.toInt()
+    /** Readable on top of [accent]. */
+    val onAccent = if (luminance(accent) > .45) 0xFF14161A.toInt() else Color.WHITE
 
-    fun level(prio: Int) = when (prio) { 2 -> dim; 3 -> if (dark) 0xFF7DB8FF.toInt() else 0xFF2A66B8.toInt(); 4 -> green; 5 -> amber; else -> red }
+    fun level(prio: Int) = when (prio) { 2, 3, 4 -> dim; 5 -> amber; else -> red }
     fun tint(c: Int, alpha: Int) = (c and 0xFFFFFF) or (alpha shl 24)
 
     private val density = a.resources.displayMetrics.density
     fun dp(v: Number) = Math.round(v.toFloat() * density)
 
-    fun round(color: Int, r: Number) = GradientDrawable().apply { setColor(color); cornerRadius = dp(r).toFloat() }
+    fun round(color: Int, r: Number) = Smooth(color, dp(r).toFloat())
     fun ripple(under: Drawable? = null, r: Number = 0) = RippleDrawable(ColorStateList.valueOf(press), under, if (under == null) round(Color.WHITE, r) else null)
 
     fun label(s: CharSequence, sp: Number = 15, color: Int = text, bold: Boolean = false) = TextView(a).apply {
@@ -94,14 +95,14 @@ class Ui(val a: Activity) {
 
     /** Round icon button, 44dp to touch. */
     fun button(res: Int, about: String, color: Int = text, filled: Boolean = false, click: (View) -> Unit) = ImageView(a).apply {
-        setImageResource(res); imageTintList = ColorStateList.valueOf(color); contentDescription = about
+        setImageResource(res); imageTintList = ColorStateList.valueOf(if (filled) onAccent else color); contentDescription = about
         setPadding(dp(11), dp(11), dp(11), dp(11)); layoutParams = lp(46, 46)
-        background = ripple(if (filled) round(card, 23) else null, 23)
+        background = ripple(if (filled) round(accent, 23) else null, 23)
         if (Build.VERSION.SDK_INT >= 26) tooltipText = about
         setOnClickListener(click)
     }
 
-    fun pill(s: String, primary: Boolean = true, click: (View) -> Unit) = label(s, 15, if (primary) (if (luminance(accent) > .45) Color.BLACK else Color.WHITE) else text, true).apply {
+    fun pill(s: String, primary: Boolean = true, click: (View) -> Unit) = label(s, 15, if (primary) onAccent else text, true).apply {
         gravity = Gravity.CENTER; minHeight = dp(48); setPadding(dp(20), dp(10), dp(20), dp(10))
         background = ripple(round(if (primary) accent else field, 24)); dip(); setOnClickListener(click)
     }
@@ -169,7 +170,7 @@ class Ui(val a: Activity) {
         val shade = ColorDrawable(0x73000000)
         val body = Sheet(this, d, shade).apply { setPadding(0, dp(10), 0, dp(14)) }
         close = { body.close() }
-        body.background = GradientDrawable().apply { setColor(if (dark) 0xFF131416.toInt() else bg); val r = dp(26).toFloat(); cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f) }
+        body.background = dp(26).toFloat().let { Smooth(if (dark) 0xFF131416.toInt() else bg, it, it, 0f, 0f) }
         body.addView(View(a).apply { background = round(tint(dim, 0x66), 2) }, lp(36, 4, 0f, 0, 0, 0, 6).apply { gravity = Gravity.CENTER_HORIZONTAL })
         if (title != null) body.addView(label(title, 19, text, true).apply { setPadding(dp(28), dp(8), dp(28), dp(4)) })
         val inner = column(); fill(inner, d)
@@ -228,9 +229,9 @@ class Ui(val a: Activity) {
     }
 
     companion object {
-        val ACCENTS = listOf(0xFF1F6FEB to 0xFF5B9DFF, 0xFF1C8A3E to 0xFF4CD471, 0xFFB85C00 to 0xFFFFA23A, 0xFFC2255C to 0xFFFF6B9A, 0xFF7B3FC4 to 0xFFBE8CFF, 0xFF0B7C86 to 0xFF4FD0DA)
+        val ACCENTS = listOf(0xFF14161A to 0xFFE9EAEC, 0xFF1F6FEB to 0xFF5B9DFF, 0xFF1C8A3E to 0xFF4CD471, 0xFFB85C00 to 0xFFFFA23A, 0xFFC2255C to 0xFFFF6B9A, 0xFF7B3FC4 to 0xFFBE8CFF, 0xFF0B7C86 to 0xFF4FD0DA)
             .map { it.first.toInt() to it.second.toInt() }
-        val ACCENT_NAMES = listOf("Blue", "Green", "Orange", "Pink", "Purple", "Teal")
+        val ACCENT_NAMES = listOf("Black and white", "Blue", "Green", "Orange", "Pink", "Purple", "Teal")
     }
 }
 
@@ -248,7 +249,8 @@ fun EditText.onText(f: (String) -> Unit) = addTextChangedListener(object : TextW
 fun View.setSub(s: CharSequence) { findViewWithTag<TextView>("sub")?.let { it.text = s; it.visibility = if (s.isEmpty()) View.GONE else View.VISIBLE } }
 fun View.setValue(s: CharSequence) { findViewWithTag<TextView>("value")?.text = s }
 
-class Toggle(private val ui: Ui, var on: Boolean) : View(ui.a) {
+/** [over]: lies on a picture, so it brings its own contrast. */
+class Toggle(private val ui: Ui, var on: Boolean, private val over: Boolean = false) : View(ui.a) {
     private var pos = if (on) 1f else 0f
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
@@ -258,8 +260,13 @@ class Toggle(private val ui: Ui, var on: Boolean) : View(ui.a) {
     }
     override fun onDraw(c: Canvas) {
         val h = height.toFloat(); val w = width.toFloat(); val inset = ui.dp(4)
-        p.color = ui.tint(ui.dim, 0x55); c.drawRoundRect(0f, 0f, w, h, h / 2, h / 2, p)
-        p.color = ui.accent; p.alpha = (255 * pos).toInt(); c.drawRoundRect(0f, 0f, w, h, h / 2, h / 2, p)
-        p.color = Color.WHITE; val r = h / 2 - inset; c.drawCircle(h / 2 + (w - h) * pos, h / 2, r, p)
+        p.color = if (over) 0x59FFFFFF else ui.tint(ui.dim, 0x55); c.drawRoundRect(0f, 0f, w, h, h / 2, h / 2, p)
+        p.color = if (over) Color.WHITE else ui.accent; p.alpha = (255 * pos).toInt(); c.drawRoundRect(0f, 0f, w, h, h / 2, h / 2, p)
+        p.color = if (over) Color.WHITE else android.animation.ArgbEvaluator().evaluate(pos, Color.WHITE, ui.onAccent) as Int; val r = h / 2 - inset; val x = h / 2 + (w - h) * pos; c.drawCircle(x, h / 2, r, p)
+        if (over) {
+            p.color = 0xFF14161A.toInt(); p.alpha = (255 * pos).toInt(); c.drawCircle(x, h / 2, r, p)
+            p.color = Color.WHITE; p.alpha = (255 * pos).toInt(); p.strokeWidth = ui.dp(2).toFloat(); p.strokeCap = Paint.Cap.ROUND
+            c.drawLine(x - r * .4f, h / 2 + r * .02f, x - r * .1f, h / 2 + r * .32f, p); c.drawLine(x - r * .1f, h / 2 + r * .32f, x + r * .42f, h / 2 - r * .28f, p)
+        }
     }
 }

@@ -185,8 +185,8 @@ class AppCrashesPage(a: MainActivity, private val pkg: String) : Page(a) {
 
 /** A small button with its name below, sharing the row with the others. */
 fun tile(ui: Ui, row: LinearLayout, res: Int, name: String, on: Boolean = false, f: () -> Unit) = row.addView(ui.column(4, 11, 4, 10).apply {
-    gravity = Gravity.CENTER_HORIZONTAL; background = ui.ripple(ui.round(ui.card, 16), 16); isSelected = on; dip()
-    addView(ui.icon(res, if (on) ui.accent else ui.text, 22)); addView(ui.label(name, 12, if (on) ui.accent else ui.dim).apply { isSingleLine = true; setPadding(0, ui.dp(5), 0, 0) }, ui.lp(-2, -2))
+    gravity = Gravity.CENTER_HORIZONTAL; background = ui.ripple(ui.round(if (on) ui.accent else ui.card, 16), 16); isSelected = on; dip()
+    addView(ui.icon(res, if (on) ui.onAccent else ui.text, 22)); addView(ui.label(name, 12, if (on) ui.onAccent else ui.dim).apply { isSingleLine = true; setPadding(0, ui.dp(5), 0, 0) }, ui.lp(-2, -2))
     setOnClickListener { f() }
 }, ui.lp(0, -2, 1f, if (row.childCount == 0) 0 else 8))
 
@@ -217,7 +217,7 @@ class CrashPage(a: MainActivity, private val c: Crash) : Page(a) {
         val y = if (fold) 9 else 4
         v.setPadding(ui.dp(16), ui.dp(if (first) 14 else y), ui.dp(16), ui.dp(if (last) 14 else y))
         val k = ui.dp(18).toFloat(); val t = if (first) k else 0f; val b = if (last) k else 0f
-        v.background = ui.ripple(ui.round(ui.card, 0).apply { cornerRadii = floatArrayOf(t, t, t, t, b, b, b, b) })
+        v.background = ui.ripple(ui.round(ui.card, 0).corners(t, t, b, b))
         v.setOnClickListener(if (!fold) null else View.OnClickListener {
             val at = rows.indexOf(r); if (at < 0) return@OnClickListener
             rows.removeAt(at); rows.addAll(at, r.more.map { TraceRow(TraceRow.Kind.PLAIN, it.trim()) }); list.notifyDataSetChanged()
@@ -254,7 +254,7 @@ class CrashPage(a: MainActivity, private val c: Crash) : Page(a) {
         ui.row(card, c.problem.name, c.problem.why.take(300), ui.badge(crashIcon(c.type), color))
         meaning(c.type, c.title)?.let { card.addView(ui.label(it, 14).apply { setLineSpacing(0f, 1.1f); background = ui.round(ui.tint(color, 0x14), 12); setPadding(ui.dp(14), ui.dp(10), ui.dp(14), ui.dp(10)) }, ui.lp(-1, -2, 0f, 12, 2, 12, 8)) }
         fun fact(k: String, v: String, f: (() -> Unit)? = null) = card.addView(ui.line(16, 6, 16, 6).apply {
-            addView(ui.label(k, 13, ui.dim), ui.lp(84, -2)); addView(ui.label(v, 13, if (f == null) ui.text else ui.accent), ui.lp(0, -2, 1f)); if (f != null) { background = ui.ripple(); setOnClickListener { f() } } })
+            addView(ui.label(k, 13, ui.dim), ui.lp(84, -2)); addView(ui.label(v, 13, if (f == null) ui.text else ui.accent).apply { if (f != null) paintFlags = paintFlags or android.graphics.Paint.UNDERLINE_TEXT_FLAG }, ui.lp(0, -2, 1f)); if (f != null) { background = ui.ripple(); setOnClickListener { f() } } })
         fact("When", Clock.near(c.time) + Clock.time(c.time).substring(5, 8))
         short?.where?.let { fact("Where", it) }
         short?.thread?.let { fact("Thread", if (it == "main") "main, the one that draws the screen" else it) }
@@ -389,11 +389,11 @@ class SettingsPage(a: MainActivity) : Page(a) {
             }, ui.lp(0, -2, 1f)) }
         }, ui.lp(-1, -2, 0f, 14, 14, 14, 4))
         l.addView(ui.line(9, 8, 9, 8).apply {
-            val now = prefs.getInt("accent", 0).coerceIn(Ui.ACCENTS.indices)
+            val now = prefs.getInt("colour", 0).coerceIn(Ui.ACCENTS.indices)
             Ui.ACCENTS.forEachIndexed { i, (light, dark) ->
                 val c = if (ui.dark) dark else light
                 addView(FrameLayout(a).apply {
-                    contentDescription = "Colour: ${Ui.ACCENT_NAMES[i]}"; isSelected = i == now; dip(.9f); setOnClickListener { if (i != now) { it.tick(); prefs.edit().putInt("accent", i).apply(); a.recreate() } }
+                    contentDescription = "Colour: ${Ui.ACCENT_NAMES[i]}"; isSelected = i == now; dip(.9f); setOnClickListener { if (i != now) { it.tick(); prefs.edit().putInt("colour", i).apply(); a.recreate() } }
                     if (i == now) addView(View(a).apply { background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setStroke(ui.dp(2), c) } }, FrameLayout.LayoutParams(ui.dp(40), ui.dp(40), Gravity.CENTER))
                     addView(View(a).apply { background = ui.round(c, 15) }, FrameLayout.LayoutParams(ui.dp(30), ui.dp(30), Gravity.CENTER))
                 }, ui.lp(0, 46, 1f))

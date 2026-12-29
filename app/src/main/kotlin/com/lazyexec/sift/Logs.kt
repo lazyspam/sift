@@ -210,7 +210,7 @@ abstract class LinesPage(a: MainActivity, private val tab: Boolean) : Page(a) {
         }
         empty = ui.nothing(R.drawable.ic_search, "").apply { visibility = View.GONE }
         wait = Loading(ui, Loading.Kind.LINES, 20)
-        jump = ui.button(R.drawable.ic_down, "Newest", ui.accent, true) { list.toEnd() }.apply { elevation = ui.dp(6).toFloat(); visibility = View.GONE }
+        jump = ui.button(R.drawable.ic_down, "Newest", ui.accent, true) { list.toEnd() }.apply { visibility = View.GONE }
         list.scrolled = { jump.visibility = if (list.atEnd) View.GONE else View.VISIBLE }
         val body = FrameLayout(a).apply {
             addView(list.view, FrameLayout.LayoutParams(-1, -1)); addView(wait, FrameLayout.LayoutParams(-1, -1)); addView(empty, FrameLayout.LayoutParams(-1, -2))
@@ -543,7 +543,7 @@ class FilterPage(a: MainActivity, private val start: Filter) : Page(a) {
             field("Name", f.name) { f = f.copy(name = it) }
             val mode = ui.column(14, 14, 14, 0); c.addView(mode)
             fun modes() { mode.removeAllViews(); mode.addView(ui.line().apply {
-                addView(ui.chip("Show matching", f.including) { f = f.copy(including = true); modes() }); addView(ui.chip("Hide matching", !f.including, ui.red) { f = f.copy(including = false); modes() }) }) }
+                addView(ui.chip("Show matching", f.including) { f = f.copy(including = true); modes() }); addView(ui.chip("Hide matching", !f.including) { f = f.copy(including = false); modes() }) }) }
             modes()
             c.addView(ui.label("Levels", 13, ui.dim).apply { setPadding(ui.dp(28), ui.dp(16), ui.dp(28), ui.dp(6)) })
             val lv = FrameLayout(a); c.addView(lv)
@@ -619,7 +619,7 @@ private fun showApps(a: MainActivity, none: String?, done: (String) -> Unit) {
             pm.getInstalledApplications(0).map { AppItem(it.packageName, pm.getApplicationLabel(it).toString(), it) }.sortedWith(compareBy({ it.pkg !in open }, { it.name.lowercase() }))
         }) {
             apps = it; wait.visibility = View.GONE; fill(); list.appear()
-            if (apps.size < 5) ui.row(top, "Only a few apps here?", "Allow \"Get installed apps\" for Sift in the phone's settings", ui.icon(R.drawable.ic_app, ui.amber), ui.go()) { d.dismiss(); appInfo(a, BuildConfig.APPLICATION_ID) }
+            if (apps.size < 5) ui.row(top, "Only a few apps here?", "Allow \"Get installed apps\" for Sift in the phone's settings", ui.icon(R.drawable.ic_app, ui.accent), ui.go()) { d.dismiss(); appInfo(a, BuildConfig.APPLICATION_ID) }
         }
     }
 }

@@ -25,7 +25,7 @@ class AskPage(a: MainActivity) : Page(a) {
     private fun fill() {
         body.removeAllViews()
         if (!Ai.ready()) {
-            ui.row(ui.group(body), "Add your AI key first", "Claude, OpenAI, Gemini or your own server", ui.badge(R.drawable.ic_ai, ui.amber), ui.go()) { a.push(AiSettingsPage(a)) }
+            ui.row(ui.group(body), "Add your AI key first", "Claude, OpenAI, Gemini or your own server", ui.badge(R.drawable.ic_ai, ui.accent), ui.go()) { a.push(AiSettingsPage(a)) }
         } else usage(a, ui.group(body), false) { a.push(AiSettingsPage(a)) }
 
         val g = ui.group(body, "Look at")
@@ -125,7 +125,7 @@ class AiPage private constructor(a: MainActivity, private val lines: List<LogLin
         field = ui.input(if (old == null) "Ask about these lines" else "Ask more", "", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES).apply { maxLines = 5; background = null; gravity = Gravity.CENTER_VERTICAL; minHeight = ui.dp(48); minimumHeight = ui.dp(48); setPadding(ui.dp(16), ui.dp(10), ui.dp(8), ui.dp(10)); onText { sendState() } }
         send = ui.button(R.drawable.ic_send, "Ask") { v ->
             if (busy) { v.tick(); stopped = true; v.contentDescription = "Stopping" } else if (field.text.isNotBlank()) ask(field.text.toString().trim()) }.apply { setPadding(ui.dp(9), ui.dp(9), ui.dp(9), ui.dp(9)) }
-        down = ui.button(R.drawable.ic_down, "Go to the end", ui.accent, true) { follow = null; page.smoothScrollTo(0, talk.height) }.apply { elevation = ui.dp(4).toFloat(); visibility = View.INVISIBLE } // never GONE: it is switched on during a layout, which would leave it without a size
+        down = ui.button(R.drawable.ic_down, "Go to the end", ui.accent, true) { follow = null; page.smoothScrollTo(0, talk.height) }.apply { visibility = View.INVISIBLE } // never GONE: it is switched on during a layout, which would leave it without a size
         if (old == null) starters() else suggest()
         sendState(false)
         return ui.column().apply {
@@ -194,7 +194,7 @@ class AiPage private constructor(a: MainActivity, private val lines: List<LogLin
 
     private fun question(q: String) = ui.label(q, 15).apply {
         val r = ui.dp(20).toFloat(); val s = ui.dp(6).toFloat()
-        background = ui.ripple(ui.round(ui.tint(ui.accent, if (ui.dark) 0x38 else 0x1F), 0).apply { cornerRadii = floatArrayOf(r, r, r, r, s, s, r, r) }); setPadding(ui.dp(16), ui.dp(10), ui.dp(16), ui.dp(10))
+        background = ui.ripple(ui.round(ui.tint(ui.accent, if (ui.dark) 0x38 else 0x1F), 0).corners(r, r, s, r)); setPadding(ui.dp(16), ui.dp(10), ui.dp(16), ui.dp(10))
         setOnLongClickListener { ui.pick("Your question", listOf("Change and ask again", "Copy")) { if (it == 0) { field.setText(q); field.setSelection(q.length); a.showKeyboard(field) } else ui.copy(q) }; true }
     }.also { talk.addView(it, ui.lp(-2, -2, 0f, 56, 20, 14).apply { gravity = Gravity.END }) }
 
@@ -226,7 +226,7 @@ class AiPage private constructor(a: MainActivity, private val lines: List<LogLin
         small(R.drawable.ic_copy, "Copy answer") { v ->
             ui.copy(t.replace("**", "")); v.tick()
             // A tick instead of the icon says it worked, right where the finger is.
-            v.swap(R.drawable.ic_ok, ui.green); v.postDelayed({ v.swap(R.drawable.ic_copy, ui.dim) }, 1300)
+            v.swap(R.drawable.ic_ok, ui.accent); v.postDelayed({ v.swap(R.drawable.ic_copy, ui.dim) }, 1300)
         }
         if (newest) retry = small(R.drawable.ic_retry, "Answer again") { v ->
             if (!busy && turns.size > 1) { v.animate().rotation(360f).setDuration(350).start(); val q = turns[turns.size - 2]; turns.subList(turns.size - 2, turns.size).clear(); talk.removeViews(last, talk.childCount - last); ask(q) }

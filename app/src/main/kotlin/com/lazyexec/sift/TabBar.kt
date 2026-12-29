@@ -33,9 +33,9 @@ class TabBar(private val ui: Ui, private val behind: View, private val items: Li
     private var moving: ValueAnimator? = null
 
     init {
-        elevation = ui.dp(10).toFloat(); clipToOutline = true
+        clipToOutline = true
         outlineProvider = object : ViewOutlineProvider() {
-            override fun getOutline(v: View, o: Outline) { o.setRoundRect(0, 0, v.width, v.height, v.height / 2f); o.alpha = if (ui.dark) .6f else .28f }
+            override fun getOutline(v: View, o: Outline) { o.setRoundRect(0, 0, v.width, v.height, v.height / 2f); o.alpha = 0f }
         }
         if (glass != null) addView(glass, LayoutParams(-1, -1)) else setBackgroundColor(ui.card)
         val row = ui.line()

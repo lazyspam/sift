@@ -126,10 +126,10 @@ class RecordPage(a: MainActivity) : Page(a) {
         }, ui.lp(-1, -2, 0f, 14, 8, 14))
 
         val g = ui.group(now, "Quick start")
-        ui.row(g, "Catch a crash", "Opens an app and records until it crashes", ui.badge(R.drawable.ic_crash, ui.red), ui.go()) { pickApp(a, null) { x -> startRecording(a, Plan(listOf(x), stopOnCrash = true, launch = true), false) } }
+        ui.row(g, "Catch a crash", "Opens an app and records until it crashes", ui.badge(R.drawable.ic_crash, ui.accent), ui.go()) { pickApp(a, null) { x -> startRecording(a, Plan(listOf(x), stopOnCrash = true, launch = true), false) } }
         val r = ui.row(g, "Save the last 5 minutes", LAST, ui.badge(R.drawable.ic_past, ui.accent), ui.go()) { v -> last(v) }
         r.findViewWithTag<TextView>("sub").setSingleLine()
-        ui.row(g, "One minute of everything", "Stops by itself", ui.badge(R.drawable.ic_timer, ui.amber), ui.go()) { startRecording(a, Plan(minutes = 1), false) }
+        ui.row(g, "One minute of everything", "Stops by itself", ui.badge(R.drawable.ic_timer, ui.accent), ui.go()) { startRecording(a, Plan(minutes = 1), false) }
     }
 
     private fun last(row: View) {
@@ -393,7 +393,7 @@ class BusyPage(a: MainActivity) : Page(a) {
             ui.row(g, "Show only this in Logs", null, ui.icon(R.drawable.ic_filter, ui.accent)) { add(true) }
             ui.row(g, "Hide this from Logs", null, ui.icon(R.drawable.ic_mute, ui.accent)) { add(false) }
             if (pkg != null) {
-                ui.row(g, "Record it", null, ui.icon(R.drawable.ic_record, ui.red)) { d.dismiss(); recordSheet(a, Plan(listOf(pkg))) }
+                ui.row(g, "Record it", null, ui.icon(R.drawable.ic_record, ui.accent)) { d.dismiss(); recordSheet(a, Plan(listOf(pkg))) }
                 ui.row(g, "App info", null, ui.icon(R.drawable.ic_launch, ui.accent)) { d.dismiss(); appInfo(a, pkg) }
             }
         }

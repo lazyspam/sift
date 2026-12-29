@@ -29,7 +29,7 @@ abstract class Page(val a: MainActivity) {
         // The title and its buttons stay, the rest moves under them.
         return ui.column().apply {
             setBackgroundColor(ui.bg)
-            addView(header(title, sub, tab, actions))
+            if (title.isNotEmpty()) addView(header(title, sub, tab, actions))
             val s = ScrollView(a).apply { isVerticalScrollBarEnabled = false; clipToPadding = false; addView(c) }
             addView(s, LinearLayout.LayoutParams(-1, 0, 1f))
             a.insets(this) { t, b -> setPadding(0, t, 0, 0); s.setPadding(0, 0, 0, b + ui.dp(if (tab) 96 else 24)) }
@@ -176,7 +176,7 @@ class MainActivity : Activity() {
 
     fun create(name: String, type: String = "application/octet-stream", done: (Uri) -> Unit) =
         file(Intent(Intent.ACTION_CREATE_DOCUMENT).setType(type).putExtra(Intent.EXTRA_TITLE, name), done)
-    fun choose(done: (Uri) -> Unit) = file(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*"), done)
+    fun choose(type: String = "*/*", done: (Uri) -> Unit) = file(Intent(Intent.ACTION_OPEN_DOCUMENT).setType(type), done)
 
     private fun file(i: Intent, done: (Uri) -> Unit) {
         val code = 100 + results.size
